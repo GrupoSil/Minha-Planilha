@@ -130,6 +130,7 @@ function Home() {
             items={incomes}
             total={totalIncome}
             onRemove={remove}
+            onEdit={setEditingTransaction}
           />
           <TransactionList
             title="Despesas"
@@ -138,6 +139,7 @@ function Home() {
             total={totalExpense}
             onRemove={remove}
             onToggleStatus={updateStatus}
+            onEdit={setEditingTransaction}
           />
         </div>
 
