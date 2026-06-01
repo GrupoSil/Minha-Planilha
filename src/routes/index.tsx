@@ -120,21 +120,21 @@ function Dashboard({ transactions, add, remove, update, updateStatus, userEmail 
     <div className="min-h-screen bg-background">
       <Toaster richColors position="top-right" />
       <header className="border-b bg-card">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-4">
-          <div className="flex items-center gap-2">
-            <div className="rounded-lg bg-primary/10 p-2">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2 px-3 py-3 sm:px-4 sm:py-4">
+          <div className="flex min-w-0 items-center gap-2">
+            <div className="rounded-lg bg-primary/10 p-2 shrink-0">
               <Wallet className="h-5 w-5 text-primary" />
             </div>
-            <div>
-              <h1 className="text-lg font-semibold leading-tight">
+            <div className="min-w-0">
+              <h1 className="truncate text-base font-semibold leading-tight sm:text-lg">
                 Minha Planilha Financeira
               </h1>
-              <p className="text-xs text-muted-foreground">
+              <p className="truncate text-xs text-muted-foreground">
                 {userEmail}
               </p>
             </div>
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
             <ThemeToggle />
             <TransactionForm
               onAdd={add}
@@ -158,8 +158,8 @@ function Dashboard({ transactions, add, remove, update, updateStatus, userEmail 
         </div>
       </header>
 
-      <main className="mx-auto max-w-6xl space-y-5 px-4 py-6">
-        <div className="flex flex-wrap items-center justify-between gap-3">
+      <main className="mx-auto max-w-6xl space-y-5 px-3 py-5 sm:px-4 sm:py-6">
+        <div className="flex flex-wrap items-center justify-between gap-2">
           <MonthFilter
             year={year}
             month={month}
@@ -169,7 +169,9 @@ function Dashboard({ transactions, add, remove, update, updateStatus, userEmail 
             }}
           />
           <Button variant="outline" size="sm" onClick={exportCsv} disabled={monthTx.length === 0}>
-            <Download className="mr-1 h-4 w-4" /> Exportar CSV
+            <Download className="mr-1 h-4 w-4" />
+            <span className="hidden sm:inline">Exportar CSV</span>
+            <span className="sm:hidden">CSV</span>
           </Button>
         </div>
 

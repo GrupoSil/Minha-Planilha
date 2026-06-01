@@ -128,8 +128,10 @@ export function TransactionForm({
     <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
       {!isEdit && (
         <DialogTrigger asChild>
-          <Button size="lg">
-            <Plus className="mr-1 h-4 w-4" /> Novo lançamento
+          <Button size="sm" className="sm:h-10 sm:px-6 sm:text-base">
+            <Plus className="h-4 w-4 sm:mr-1" />
+            <span className="hidden sm:inline">Novo lançamento</span>
+            <span className="sm:hidden">Novo</span>
           </Button>
         </DialogTrigger>
       )}
