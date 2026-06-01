@@ -5,6 +5,7 @@ import { Toaster } from "@/components/ui/sonner";
 import { Download, Wallet } from "lucide-react";
 import { useTransactions } from "@/hooks/use-transactions";
 import { SummaryCards } from "@/components/SummaryCards";
+import { BalanceCards } from "@/components/BalanceCards";
 import { MonthFilter } from "@/components/MonthFilter";
 import { TransactionForm } from "@/components/TransactionForm";
 import { TransactionList } from "@/components/TransactionList";
@@ -31,7 +32,7 @@ export const Route = createFileRoute("/")({
 });
 
 function Home() {
-  const { transactions, add, remove } = useTransactions();
+  const { transactions, add, remove, updateStatus } = useTransactions();
   const today = new Date();
   const [year, setYear] = useState(today.getFullYear());
   const [month, setMonth] = useState(today.getMonth());
@@ -49,14 +50,20 @@ function Home() {
   const expenses = monthTx.filter((t) => t.type === "expense");
   const totalIncome = incomes.reduce((s, t) => s + t.amount, 0);
   const totalExpense = expenses.reduce((s, t) => s + t.amount, 0);
+  const totalPaidExpense = expenses
+    .filter((t) => t.status !== "scheduled")
+    .reduce((s, t) => s + t.amount, 0);
+  const currentBalance = totalIncome - totalPaidExpense;
+  const futureBalance = totalIncome - totalExpense;
 
   function exportCsv() {
-    const header = ["Data", "Tipo", "Descrição", "Categoria", "Valor"];
+    const header = ["Data", "Tipo", "Descrição", "Categoria", "Status", "Valor"];
     const rows = monthTx.map((t) => [
       t.date,
       t.type === "income" ? "Receita" : "Despesa",
       `"${t.description.replace(/"/g, '""')}"`,
       t.category,
+      t.type === "expense" ? (t.status === "scheduled" ? "Agendada" : "Paga") : "",
       t.amount.toFixed(2).replace(".", ","),
     ]);
     const csv = [header, ...rows].map((r) => r.join(";")).join("\n");
@@ -122,13 +129,16 @@ function Home() {
             items={expenses}
             total={totalExpense}
             onRemove={remove}
+            onToggleStatus={updateStatus}
           />
         </div>
 
+        <BalanceCards current={currentBalance} future={futureBalance} />
+
         <p className="text-center text-xs text-muted-foreground">
           {monthTx.length} lançamento{monthTx.length === 1 ? "" : "s"} em{" "}
-          <span className="capitalize">{monthLabel(year, month)}</span> • Saldo:{" "}
-          {brl(totalIncome - totalExpense)}
+          <span className="capitalize">{monthLabel(year, month)}</span> • Atual:{" "}
+          {brl(currentBalance)} • Futuro: {brl(futureBalance)}
         </p>
       </main>
     </div>

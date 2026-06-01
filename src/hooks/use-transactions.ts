@@ -1,6 +1,7 @@
 import { useEffect, useState, useCallback } from "react";
 
 export type TransactionType = "income" | "expense";
+export type ExpenseStatus = "paid" | "scheduled";
 
 export interface Transaction {
   id: string;
@@ -9,6 +10,7 @@ export interface Transaction {
   amount: number;
   category: string;
   date: string; // ISO yyyy-mm-dd
+  status?: ExpenseStatus; // only for expenses
 }
 
 const STORAGE_KEY = "mpf:transactions";
@@ -28,7 +30,12 @@ function load(): Transaction[] {
   if (typeof window === "undefined") return [];
   try {
     const raw = window.localStorage.getItem(STORAGE_KEY);
-    return raw ? (JSON.parse(raw) as Transaction[]) : [];
+    if (!raw) return [];
+    const parsed = JSON.parse(raw) as Transaction[];
+    // Migration: expenses without status default to "paid"
+    return parsed.map((t) =>
+      t.type === "expense" && !t.status ? { ...t, status: "paid" } : t,
+    );
   } catch {
     return [];
   }
@@ -59,5 +66,11 @@ export function useTransactions() {
     setTransactions((prev) => prev.filter((t) => t.id !== id));
   }, []);
 
-  return { transactions, add, remove };
+  const updateStatus = useCallback((id: string, status: ExpenseStatus) => {
+    setTransactions((prev) =>
+      prev.map((t) => (t.id === id ? { ...t, status } : t)),
+    );
+  }, []);
+
+  return { transactions, add, remove, updateStatus };
 }

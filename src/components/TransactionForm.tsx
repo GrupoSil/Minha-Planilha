@@ -22,17 +22,24 @@ import { Plus } from "lucide-react";
 import { toast } from "sonner";
 import {
   DEFAULT_CATEGORIES,
+  type ExpenseStatus,
   type Transaction,
   type TransactionType,
 } from "@/hooks/use-transactions";
 
-const schema = z.object({
-  type: z.enum(["income", "expense"]),
-  description: z.string().trim().min(1, "Descrição obrigatória").max(80),
-  amount: z.number().positive("Valor deve ser maior que zero"),
-  category: z.string().min(1, "Selecione uma categoria"),
-  date: z.string().min(1, "Data obrigatória"),
-});
+const schema = z
+  .object({
+    type: z.enum(["income", "expense"]),
+    description: z.string().trim().min(1, "Descrição obrigatória").max(80),
+    amount: z.number().positive("Valor deve ser maior que zero"),
+    category: z.string().min(1, "Selecione uma categoria"),
+    date: z.string().min(1, "Data obrigatória"),
+    status: z.enum(["paid", "scheduled"]).optional(),
+  })
+  .refine((d) => d.type !== "expense" || !!d.status, {
+    message: "Selecione o status da despesa",
+    path: ["status"],
+  });
 
 interface Props {
   onAdd: (t: Omit<Transaction, "id">) => void;
@@ -45,6 +52,7 @@ export function TransactionForm({ onAdd }: Props) {
   const [amount, setAmount] = useState("");
   const [category, setCategory] = useState("");
   const [date, setDate] = useState(() => new Date().toISOString().slice(0, 10));
+  const [status, setStatus] = useState<ExpenseStatus>("paid");
 
   function reset() {
     setType("expense");
@@ -52,6 +60,7 @@ export function TransactionForm({ onAdd }: Props) {
     setAmount("");
     setCategory("");
     setDate(new Date().toISOString().slice(0, 10));
+    setStatus("paid");
   }
 
   function handleSubmit(e: React.FormEvent) {
@@ -62,6 +71,7 @@ export function TransactionForm({ onAdd }: Props) {
       amount: Number(amount.replace(",", ".")),
       category,
       date,
+      status: type === "expense" ? status : undefined,
     });
     if (!parsed.success) {
       toast.error(parsed.error.issues[0].message);
@@ -135,7 +145,11 @@ export function TransactionForm({ onAdd }: Props) {
               />
             </div>
             <div className="space-y-1.5">
-              <Label htmlFor="date">Data</Label>
+              <Label htmlFor="date">
+                {type === "expense" && status === "scheduled"
+                  ? "Data agendada"
+                  : "Data"}
+              </Label>
               <Input
                 id="date"
                 type="date"
@@ -160,6 +174,36 @@ export function TransactionForm({ onAdd }: Props) {
               </SelectContent>
             </Select>
           </div>
+
+          {type === "expense" && (
+            <div className="space-y-1.5">
+              <Label>Status da despesa</Label>
+              <div className="grid grid-cols-2 gap-2">
+                <Button
+                  type="button"
+                  variant={status === "paid" ? "default" : "outline"}
+                  className={
+                    status === "paid"
+                      ? "bg-income text-income-foreground hover:bg-income/90"
+                      : ""
+                  }
+                  onClick={() => setStatus("paid")}
+                >
+                  Paga
+                </Button>
+                <Button
+                  type="button"
+                  variant={status === "scheduled" ? "default" : "outline"}
+                  onClick={() => setStatus("scheduled")}
+                >
+                  Agendada
+                </Button>
+              </div>
+              <p className="text-[11px] text-muted-foreground">
+                Pagas entram no Saldo Atual. Agendadas só entram no Saldo Futuro.
+              </p>
+            </div>
+          )}
 
           <DialogFooter>
             <Button type="submit" className="w-full">
