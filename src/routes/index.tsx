@@ -71,6 +71,7 @@ function Dashboard({ transactions, add, remove, update, updateStatus, userEmail 
   const [year, setYear] = useState(today.getFullYear());
   const [month, setMonth] = useState(today.getMonth());
   const [editingTransaction, setEditingTransaction] = useState<Transaction | null>(null);
+  const [formOpen, setFormOpen] = useState(false);
 
   const monthTx = useMemo(
     () =>
