@@ -1,29 +1,136 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { useMemo, useState } from "react";
+import { Button } from "@/components/ui/button";
+import { Toaster } from "@/components/ui/sonner";
+import { Download, Wallet } from "lucide-react";
+import { useTransactions } from "@/hooks/use-transactions";
+import { SummaryCards } from "@/components/SummaryCards";
+import { MonthFilter } from "@/components/MonthFilter";
+import { TransactionForm } from "@/components/TransactionForm";
+import { TransactionList } from "@/components/TransactionList";
+import { brl, monthLabel } from "@/lib/format";
 
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Your App" },
-      { name: "description", content: "Replace this with a one-sentence description of your app." },
-      { property: "og:title", content: "Your App" },
-      { property: "og:description", content: "Replace this with a one-sentence description of your app." },
+      { title: "Minha Planilha Financeira" },
+      {
+        name: "description",
+        content:
+          "Cadastre receitas e despesas e acompanhe seu controle financeiro mensal em uma visão clara.",
+      },
+      { property: "og:title", content: "Minha Planilha Financeira" },
+      {
+        property: "og:description",
+        content:
+          "Cadastre receitas e despesas e acompanhe seu controle financeiro mensal em uma visão clara.",
+      },
     ],
   }),
-  component: Index,
+  component: Home,
 });
 
-// IMPORTANT: Replace this placeholder. See ./README.md for routing conventions.
-function Index() {
+function Home() {
+  const { transactions, add, remove } = useTransactions();
+  const today = new Date();
+  const [year, setYear] = useState(today.getFullYear());
+  const [month, setMonth] = useState(today.getMonth());
+
+  const monthTx = useMemo(
+    () =>
+      transactions.filter((t) => {
+        const d = new Date(t.date + "T00:00:00");
+        return d.getFullYear() === year && d.getMonth() === month;
+      }),
+    [transactions, year, month],
+  );
+
+  const incomes = monthTx.filter((t) => t.type === "income");
+  const expenses = monthTx.filter((t) => t.type === "expense");
+  const totalIncome = incomes.reduce((s, t) => s + t.amount, 0);
+  const totalExpense = expenses.reduce((s, t) => s + t.amount, 0);
+
+  function exportCsv() {
+    const header = ["Data", "Tipo", "Descrição", "Categoria", "Valor"];
+    const rows = monthTx.map((t) => [
+      t.date,
+      t.type === "income" ? "Receita" : "Despesa",
+      `"${t.description.replace(/"/g, '""')}"`,
+      t.category,
+      t.amount.toFixed(2).replace(".", ","),
+    ]);
+    const csv = [header, ...rows].map((r) => r.join(";")).join("\n");
+    const blob = new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `planilha-${year}-${String(month + 1).padStart(2, "0")}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
   return (
-    <div
-      className="flex min-h-screen items-center justify-center"
-      style={{ backgroundColor: "#fcfbf8" }}
-    >
-      <img
-        data-lovable-blank-page-placeholder="REMOVE_THIS"
-        src="https://cdn.gpteng.co/blank-app-v1.svg"
-        alt="Your app will live here!"
-      />
+    <div className="min-h-screen bg-background">
+      <Toaster richColors position="top-right" />
+      <header className="border-b bg-card">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-4">
+          <div className="flex items-center gap-2">
+            <div className="rounded-lg bg-primary/10 p-2">
+              <Wallet className="h-5 w-5 text-primary" />
+            </div>
+            <div>
+              <h1 className="text-lg font-semibold leading-tight">
+                Minha Planilha Financeira
+              </h1>
+              <p className="text-xs text-muted-foreground">
+                Controle simples de receitas e despesas
+              </p>
+            </div>
+          </div>
+          <TransactionForm onAdd={add} />
+        </div>
+      </header>
+
+      <main className="mx-auto max-w-6xl space-y-5 px-4 py-6">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <MonthFilter
+            year={year}
+            month={month}
+            onChange={(y, m) => {
+              setYear(y);
+              setMonth(m);
+            }}
+          />
+          <Button variant="outline" size="sm" onClick={exportCsv} disabled={monthTx.length === 0}>
+            <Download className="mr-1 h-4 w-4" /> Exportar CSV
+          </Button>
+        </div>
+
+        <SummaryCards income={totalIncome} expense={totalExpense} />
+
+        <div className="grid gap-4 md:grid-cols-2">
+          <TransactionList
+            title="Receitas"
+            variant="income"
+            items={incomes}
+            total={totalIncome}
+            onRemove={remove}
+          />
+          <TransactionList
+            title="Despesas"
+            variant="expense"
+            items={expenses}
+            total={totalExpense}
+            onRemove={remove}
+          />
+        </div>
+
+        <p className="text-center text-xs text-muted-foreground">
+          {monthTx.length} lançamento{monthTx.length === 1 ? "" : "s"} em{" "}
+          <span className="capitalize">{monthLabel(year, month)}</span> • Saldo:{" "}
+          {brl(totalIncome - totalExpense)}
+        </p>
+      </main>
     </div>
   );
 }

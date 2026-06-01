@@ -1,0 +1,173 @@
+import { useState } from "react";
+import { z } from "zod";
+import { Button } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+  DialogFooter,
+} from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { Plus } from "lucide-react";
+import { toast } from "sonner";
+import {
+  DEFAULT_CATEGORIES,
+  type Transaction,
+  type TransactionType,
+} from "@/hooks/use-transactions";
+
+const schema = z.object({
+  type: z.enum(["income", "expense"]),
+  description: z.string().trim().min(1, "Descrição obrigatória").max(80),
+  amount: z.number().positive("Valor deve ser maior que zero"),
+  category: z.string().min(1, "Selecione uma categoria"),
+  date: z.string().min(1, "Data obrigatória"),
+});
+
+interface Props {
+  onAdd: (t: Omit<Transaction, "id">) => void;
+}
+
+export function TransactionForm({ onAdd }: Props) {
+  const [open, setOpen] = useState(false);
+  const [type, setType] = useState<TransactionType>("expense");
+  const [description, setDescription] = useState("");
+  const [amount, setAmount] = useState("");
+  const [category, setCategory] = useState("");
+  const [date, setDate] = useState(() => new Date().toISOString().slice(0, 10));
+
+  function reset() {
+    setType("expense");
+    setDescription("");
+    setAmount("");
+    setCategory("");
+    setDate(new Date().toISOString().slice(0, 10));
+  }
+
+  function handleSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    const parsed = schema.safeParse({
+      type,
+      description,
+      amount: Number(amount.replace(",", ".")),
+      category,
+      date,
+    });
+    if (!parsed.success) {
+      toast.error(parsed.error.issues[0].message);
+      return;
+    }
+    onAdd(parsed.data);
+    toast.success(type === "income" ? "Receita adicionada" : "Despesa adicionada");
+    reset();
+    setOpen(false);
+  }
+
+  return (
+    <Dialog open={open} onOpenChange={setOpen}>
+      <DialogTrigger asChild>
+        <Button size="lg">
+          <Plus className="mr-1 h-4 w-4" /> Novo lançamento
+        </Button>
+      </DialogTrigger>
+      <DialogContent className="sm:max-w-md">
+        <DialogHeader>
+          <DialogTitle>Novo lançamento</DialogTitle>
+        </DialogHeader>
+        <form onSubmit={handleSubmit} className="space-y-4">
+          <div className="grid grid-cols-2 gap-2">
+            <Button
+              type="button"
+              variant={type === "income" ? "default" : "outline"}
+              className={
+                type === "income"
+                  ? "bg-income text-income-foreground hover:bg-income/90"
+                  : ""
+              }
+              onClick={() => setType("income")}
+            >
+              Receita
+            </Button>
+            <Button
+              type="button"
+              variant={type === "expense" ? "default" : "outline"}
+              className={
+                type === "expense"
+                  ? "bg-expense text-expense-foreground hover:bg-expense/90"
+                  : ""
+              }
+              onClick={() => setType("expense")}
+            >
+              Despesa
+            </Button>
+          </div>
+
+          <div className="space-y-1.5">
+            <Label htmlFor="description">Descrição</Label>
+            <Input
+              id="description"
+              value={description}
+              onChange={(e) => setDescription(e.target.value)}
+              placeholder="Ex: Supermercado"
+              maxLength={80}
+            />
+          </div>
+
+          <div className="grid grid-cols-2 gap-3">
+            <div className="space-y-1.5">
+              <Label htmlFor="amount">Valor (R$)</Label>
+              <Input
+                id="amount"
+                inputMode="decimal"
+                value={amount}
+                onChange={(e) => setAmount(e.target.value)}
+                placeholder="0,00"
+              />
+            </div>
+            <div className="space-y-1.5">
+              <Label htmlFor="date">Data</Label>
+              <Input
+                id="date"
+                type="date"
+                value={date}
+                onChange={(e) => setDate(e.target.value)}
+              />
+            </div>
+          </div>
+
+          <div className="space-y-1.5">
+            <Label>Categoria</Label>
+            <Select value={category} onValueChange={setCategory}>
+              <SelectTrigger>
+                <SelectValue placeholder="Selecione uma categoria" />
+              </SelectTrigger>
+              <SelectContent>
+                {DEFAULT_CATEGORIES.map((c) => (
+                  <SelectItem key={c} value={c}>
+                    {c}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+
+          <DialogFooter>
+            <Button type="submit" className="w-full">
+              Salvar
+            </Button>
+          </DialogFooter>
+        </form>
+      </DialogContent>
+    </Dialog>
+  );
+}

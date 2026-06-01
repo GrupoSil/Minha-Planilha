@@ -1,0 +1,65 @@
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Trash2, TrendingDown, TrendingUp } from "lucide-react";
+import { brl, formatDate } from "@/lib/format";
+import type { Transaction } from "@/hooks/use-transactions";
+
+interface Props {
+  title: string;
+  variant: "income" | "expense";
+  items: Transaction[];
+  total: number;
+  onRemove: (id: string) => void;
+}
+
+export function TransactionList({ title, variant, items, total, onRemove }: Props) {
+  const isIncome = variant === "income";
+  const accentClass = isIncome ? "text-income" : "text-expense";
+  const borderClass = isIncome ? "border-l-income" : "border-l-expense";
+  const Icon = isIncome ? TrendingUp : TrendingDown;
+
+  return (
+    <Card className="flex flex-col">
+      <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-3">
+        <CardTitle className="flex items-center gap-2 text-base">
+          <Icon className={`h-4 w-4 ${accentClass}`} />
+          {title}
+        </CardTitle>
+        <span className={`text-sm font-semibold ${accentClass}`}>{brl(total)}</span>
+      </CardHeader>
+      <CardContent className="flex-1 space-y-2">
+        {items.length === 0 ? (
+          <p className="py-8 text-center text-sm text-muted-foreground">
+            Nenhum lançamento neste mês
+          </p>
+        ) : (
+          items.map((t) => (
+            <div
+              key={t.id}
+              className={`flex items-center justify-between gap-2 rounded-md border-l-4 ${borderClass} bg-muted/40 px-3 py-2`}
+            >
+              <div className="min-w-0 flex-1">
+                <p className="truncate text-sm font-medium">{t.description}</p>
+                <p className="text-xs text-muted-foreground">
+                  {t.category} • {formatDate(t.date)}
+                </p>
+              </div>
+              <span className={`text-sm font-semibold ${accentClass}`}>
+                {isIncome ? "+" : "-"} {brl(t.amount)}
+              </span>
+              <Button
+                size="icon"
+                variant="ghost"
+                className="h-7 w-7 text-muted-foreground hover:text-destructive"
+                onClick={() => onRemove(t.id)}
+                aria-label="Remover lançamento"
+              >
+                <Trash2 className="h-4 w-4" />
+              </Button>
+            </div>
+          ))
+        )}
+      </CardContent>
+    </Card>
+  );
+}
