@@ -48,11 +48,11 @@ export function TransactionList({
             return (
               <div
                 key={t.id}
-                className={`flex items-center justify-between gap-2 rounded-md border-l-4 ${borderClass} bg-muted/40 px-3 py-2`}
+                className={`flex flex-wrap items-center gap-x-2 gap-y-1 rounded-md border-l-4 ${borderClass} bg-muted/40 px-2 py-2 sm:flex-nowrap sm:px-3`}
               >
-                <div className="min-w-0 flex-1">
+                <div className="min-w-0 flex-1 basis-full sm:basis-0">
                   <p className="truncate text-sm font-medium">{t.description}</p>
-                  <p className="text-xs text-muted-foreground">
+                  <p className="truncate text-xs text-muted-foreground">
                     {t.category} • {formatDate(t.date)}
                   </p>
                 </div>
@@ -62,7 +62,7 @@ export function TransactionList({
                     onClick={() =>
                       onToggleStatus(t.id, isScheduled ? "paid" : "scheduled")
                     }
-                    className={`rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide transition-colors ${
+                    className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide transition-colors ${
                       isScheduled
                         ? "bg-amber-100 text-amber-700 hover:bg-amber-200"
                         : "bg-income/15 text-income hover:bg-income/25"
@@ -72,14 +72,14 @@ export function TransactionList({
                     {isScheduled ? "Agendada" : "Paga"}
                   </button>
                 )}
-                <span className={`text-sm font-semibold ${accentClass}`}>
+                <span className={`shrink-0 text-sm font-semibold ${accentClass} ml-auto sm:ml-0`}>
                   {isIncome ? "+" : "-"} {brl(t.amount)}
                 </span>
                 {onEdit && (
                   <Button
                     size="icon"
                     variant="ghost"
-                    className="h-7 w-7 text-muted-foreground hover:text-primary"
+                    className="h-7 w-7 shrink-0 text-muted-foreground hover:text-primary"
                     onClick={() => onEdit(t)}
                     aria-label="Editar lançamento"
                   >
@@ -89,7 +89,7 @@ export function TransactionList({
                 <Button
                   size="icon"
                   variant="ghost"
-                  className="h-7 w-7 text-muted-foreground hover:text-destructive"
+                  className="h-7 w-7 shrink-0 text-muted-foreground hover:text-destructive"
                   onClick={() => onRemove(t.id)}
                   aria-label="Remover lançamento"
                 >
