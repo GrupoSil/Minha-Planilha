@@ -36,7 +36,37 @@ export const Route = createFileRoute("/")({
 });
 
 function Home() {
+  const { user, loading: authLoading } = useAuth();
   const { transactions, add, remove, update, updateStatus } = useTransactions();
+
+  if (authLoading) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-background text-sm text-muted-foreground">
+        Carregando...
+      </div>
+    );
+  }
+  if (!user) {
+    return (
+      <>
+        <Toaster richColors position="top-right" />
+        <AuthForm />
+      </>
+    );
+  }
+  return <Dashboard transactions={transactions} add={add} remove={remove} update={update} updateStatus={updateStatus} userEmail={user.email ?? ""} />;
+}
+
+interface DashboardProps {
+  transactions: Transaction[];
+  add: ReturnType<typeof useTransactions>["add"];
+  remove: ReturnType<typeof useTransactions>["remove"];
+  update: ReturnType<typeof useTransactions>["update"];
+  updateStatus: ReturnType<typeof useTransactions>["updateStatus"];
+  userEmail: string;
+}
+
+function Dashboard({ transactions, add, remove, update, updateStatus, userEmail }: DashboardProps) {
   const today = new Date();
   const [year, setYear] = useState(today.getFullYear());
   const [month, setMonth] = useState(today.getMonth());
