@@ -21,6 +21,7 @@ export function TransactionList({
   total,
   onRemove,
   onToggleStatus,
+  onEdit,
 }: Props) {
   const isIncome = variant === "income";
   const accentClass = isIncome ? "text-income" : "text-expense";
