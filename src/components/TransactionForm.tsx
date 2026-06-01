@@ -21,7 +21,8 @@ import {
 import { Plus } from "lucide-react";
 import { toast } from "sonner";
 import {
-  DEFAULT_CATEGORIES,
+  EXPENSE_CATEGORIES,
+  INCOME_CATEGORIES,
   type ExpenseStatus,
   type Transaction,
   type TransactionType,
