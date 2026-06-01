@@ -32,7 +32,7 @@ export const Route = createFileRoute("/")({
 });
 
 function Home() {
-  const { transactions, add, remove, updateStatus } = useTransactions();
+  const { transactions, add, remove, update, updateStatus } = useTransactions();
   const today = new Date();
   const [year, setYear] = useState(today.getFullYear());
   const [month, setMonth] = useState(today.getMonth());
