@@ -102,13 +102,12 @@ function Home() {
           </div>
           <div className="flex items-center gap-2">
             <ThemeToggle />
-            <TransactionForm onAdd={add} />
             <TransactionForm
+              onAdd={add}
               transaction={editingTransaction}
               onEdit={(t) => { update(t.id, t); setEditingTransaction(null); }}
               open={!!editingTransaction}
               onOpenChange={(open) => { if (!open) setEditingTransaction(null); }}
-              onAdd={add}
             />
           </div>
         </div>
