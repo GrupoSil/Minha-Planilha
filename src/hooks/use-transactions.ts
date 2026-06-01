@@ -1,4 +1,6 @@
 import { useEffect, useState, useCallback } from "react";
+import { supabase } from "@/integrations/supabase/client";
+import { useAuth } from "@/hooks/use-auth";
 
 export type TransactionType = "income" | "expense";
 export type ExpenseStatus = "paid" | "scheduled";
@@ -14,11 +16,9 @@ export interface Transaction {
 }
 
 const STORAGE_KEY = "mpf:transactions";
+const MIGRATED_KEY = "mpf:migrated";
 
-export const INCOME_CATEGORIES = [
-  "Salário",
-  "Outras Receitas",
-];
+export const INCOME_CATEGORIES = ["Salário", "Outras Receitas"];
 
 export const EXPENSE_CATEGORIES = [
   "Recarga Celular",
@@ -41,57 +41,168 @@ export const EXPENSE_CATEGORIES = [
 
 export const DEFAULT_CATEGORIES = [...INCOME_CATEGORIES, ...EXPENSE_CATEGORIES];
 
-function load(): Transaction[] {
-  if (typeof window === "undefined") return [];
-  try {
-    const raw = window.localStorage.getItem(STORAGE_KEY);
-    if (!raw) return [];
-    const parsed = JSON.parse(raw) as Transaction[];
-    // Migration: expenses without status default to "paid"
-    return parsed.map((t) =>
-      t.type === "expense" && !t.status ? { ...t, status: "paid" } : t,
-    );
-  } catch {
-    return [];
+function rowToTransaction(r: {
+  id: string;
+  type: string;
+  description: string;
+  amount: number | string;
+  category: string;
+  date: string;
+  status: string | null;
+}): Transaction {
+  const t: Transaction = {
+    id: r.id,
+    type: r.type as TransactionType,
+    description: r.description,
+    amount: typeof r.amount === "string" ? parseFloat(r.amount) : r.amount,
+    category: r.category,
+    date: r.date,
+  };
+  if (t.type === "expense") {
+    t.status = (r.status as ExpenseStatus | null) ?? "paid";
   }
+  return t;
 }
 
 export function useTransactions() {
+  const { user, loading: authLoading } = useAuth();
   const [transactions, setTransactions] = useState<Transaction[]>([]);
-  const [hydrated, setHydrated] = useState(false);
+  const [loading, setLoading] = useState(true);
 
-  useEffect(() => {
-    setTransactions(load());
-    setHydrated(true);
+  const fetchAll = useCallback(async (uid: string) => {
+    const { data, error } = await supabase
+      .from("transactions")
+      .select("id, type, description, amount, category, date, status")
+      .eq("user_id", uid)
+      .order("date", { ascending: false });
+    if (error) {
+      console.error("Failed to load transactions", error);
+      return;
+    }
+    setTransactions((data ?? []).map(rowToTransaction));
   }, []);
 
+  // Migrate localStorage data on first login
   useEffect(() => {
-    if (!hydrated) return;
-    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(transactions));
-  }, [transactions, hydrated]);
+    if (!user) return;
+    const migratedFlag = `${MIGRATED_KEY}:${user.id}`;
+    if (window.localStorage.getItem(migratedFlag)) return;
+    const raw = window.localStorage.getItem(STORAGE_KEY);
+    if (!raw) {
+      window.localStorage.setItem(migratedFlag, "1");
+      return;
+    }
+    try {
+      const parsed = JSON.parse(raw) as Transaction[];
+      if (!Array.isArray(parsed) || parsed.length === 0) {
+        window.localStorage.setItem(migratedFlag, "1");
+        return;
+      }
+      const rows = parsed.map((t) => ({
+        user_id: user.id,
+        type: t.type,
+        description: t.description,
+        amount: t.amount,
+        category: t.category,
+        date: t.date,
+        status: t.type === "expense" ? (t.status ?? "paid") : null,
+      }));
+      supabase
+        .from("transactions")
+        .insert(rows)
+        .then(({ error }) => {
+          if (error) {
+            console.error("Migration failed", error);
+            return;
+          }
+          window.localStorage.setItem(migratedFlag, "1");
+          window.localStorage.removeItem(STORAGE_KEY);
+          fetchAll(user.id);
+        });
+    } catch (e) {
+      console.error("Migration parse failed", e);
+      window.localStorage.setItem(migratedFlag, "1");
+    }
+  }, [user, fetchAll]);
 
-  const add = useCallback((t: Omit<Transaction, "id">) => {
-    setTransactions((prev) => [
-      { ...t, id: crypto.randomUUID() },
-      ...prev,
-    ]);
-  }, []);
+  useEffect(() => {
+    if (authLoading) return;
+    if (!user) {
+      setTransactions([]);
+      setLoading(false);
+      return;
+    }
+    setLoading(true);
+    fetchAll(user.id).finally(() => setLoading(false));
+  }, [user, authLoading, fetchAll]);
 
-  const remove = useCallback((id: string) => {
+  const add = useCallback(
+    async (t: Omit<Transaction, "id">) => {
+      if (!user) return;
+      const payload = {
+        user_id: user.id,
+        type: t.type,
+        description: t.description,
+        amount: t.amount,
+        category: t.category,
+        date: t.date,
+        status: t.type === "expense" ? (t.status ?? "paid") : null,
+      };
+      const { data, error } = await supabase
+        .from("transactions")
+        .insert(payload)
+        .select("id, type, description, amount, category, date, status")
+        .single();
+      if (error || !data) {
+        console.error("Insert failed", error);
+        return;
+      }
+      setTransactions((prev) => [rowToTransaction(data), ...prev]);
+    },
+    [user],
+  );
+
+  const remove = useCallback(async (id: string) => {
+    const { error } = await supabase.from("transactions").delete().eq("id", id);
+    if (error) {
+      console.error("Delete failed", error);
+      return;
+    }
     setTransactions((prev) => prev.filter((t) => t.id !== id));
   }, []);
 
-  const updateStatus = useCallback((id: string, status: ExpenseStatus) => {
+  const updateStatus = useCallback(async (id: string, status: ExpenseStatus) => {
+    const { error } = await supabase
+      .from("transactions")
+      .update({ status })
+      .eq("id", id);
+    if (error) {
+      console.error("Update failed", error);
+      return;
+    }
     setTransactions((prev) =>
       prev.map((t) => (t.id === id ? { ...t, status } : t)),
     );
   }, []);
 
-  const update = useCallback((id: string, patch: Partial<Omit<Transaction, "id">>) => {
-    setTransactions((prev) =>
-      prev.map((t) => (t.id === id ? { ...t, ...patch } : t)),
-    );
-  }, []);
+  const update = useCallback(
+    async (id: string, patch: Partial<Omit<Transaction, "id">>) => {
+      const dbPatch: Record<string, unknown> = { ...patch };
+      if (patch.type === "income") dbPatch.status = null;
+      const { error } = await supabase
+        .from("transactions")
+        .update(dbPatch)
+        .eq("id", id);
+      if (error) {
+        console.error("Update failed", error);
+        return;
+      }
+      setTransactions((prev) =>
+        prev.map((t) => (t.id === id ? { ...t, ...patch } : t)),
+      );
+    },
+    [],
+  );
 
-  return { transactions, add, remove, update, updateStatus };
+  return { transactions, add, remove, update, updateStatus, loading };
 }
