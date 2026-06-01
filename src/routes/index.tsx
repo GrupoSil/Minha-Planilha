@@ -47,8 +47,12 @@ function Home() {
     [transactions, year, month],
   );
 
-  const incomes = monthTx.filter((t) => t.type === "income");
-  const expenses = monthTx.filter((t) => t.type === "expense");
+  const incomes = monthTx
+    .filter((t) => t.type === "income")
+    .sort((a, b) => a.date.localeCompare(b.date));
+  const expenses = monthTx
+    .filter((t) => t.type === "expense")
+    .sort((a, b) => a.date.localeCompare(b.date));
   const totalIncome = incomes.reduce((s, t) => s + t.amount, 0);
   const totalExpense = expenses.reduce((s, t) => s + t.amount, 0);
   const totalPaidExpense = expenses
