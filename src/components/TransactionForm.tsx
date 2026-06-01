@@ -46,9 +46,17 @@ interface Props {
   onAdd: (t: Omit<Transaction, "id">) => void;
   onEdit?: (t: Transaction) => void;
   transaction?: Transaction | null;
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
 }
 
-export function TransactionForm({ onAdd, onEdit, transaction }: Props) {
+export function TransactionForm({
+  onAdd,
+  onEdit,
+  transaction,
+  open: openProp,
+  onOpenChange,
+}: Props) {
   const isEdit = !!transaction;
   const [open, setOpen] = useState(false);
   const [type, setType] = useState<TransactionType>("expense");
