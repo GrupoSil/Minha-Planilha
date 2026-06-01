@@ -15,16 +15,31 @@ export interface Transaction {
 
 const STORAGE_KEY = "mpf:transactions";
 
-export const DEFAULT_CATEGORIES = [
+export const INCOME_CATEGORIES = [
   "Salário",
-  "Alimentação",
-  "Moradia",
-  "Transporte",
-  "Lazer",
-  "Saúde",
-  "Educação",
-  "Outros",
+  "Outras Receitas",
 ];
+
+export const EXPENSE_CATEGORIES = [
+  "Recarga Celular",
+  "Cartão de Crédito",
+  "Condomínio",
+  "Plano de Saúde",
+  "Remédios",
+  "Energia Elétrica",
+  "Internet",
+  "DAS MEI",
+  "Combustível",
+  "Impostos",
+  "Compras",
+  "Manutenção",
+  "Cemitério",
+  "Apostas",
+  "Alimentação",
+  "Outras Despesas",
+];
+
+export const DEFAULT_CATEGORIES = [...INCOME_CATEGORIES, ...EXPENSE_CATEGORIES];
 
 function load(): Transaction[] {
   if (typeof window === "undefined") return [];

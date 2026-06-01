@@ -21,7 +21,8 @@ import {
 import { Plus } from "lucide-react";
 import { toast } from "sonner";
 import {
-  DEFAULT_CATEGORIES,
+  EXPENSE_CATEGORIES,
+  INCOME_CATEGORIES,
   type ExpenseStatus,
   type Transaction,
   type TransactionType,
@@ -104,7 +105,7 @@ export function TransactionForm({ onAdd }: Props) {
                   ? "bg-income text-income-foreground hover:bg-income/90"
                   : ""
               }
-              onClick={() => setType("income")}
+              onClick={() => { setType("income"); setCategory(""); }}
             >
               Receita
             </Button>
@@ -116,7 +117,7 @@ export function TransactionForm({ onAdd }: Props) {
                   ? "bg-expense text-expense-foreground hover:bg-expense/90"
                   : ""
               }
-              onClick={() => setType("expense")}
+              onClick={() => { setType("expense"); setCategory(""); }}
             >
               Despesa
             </Button>
@@ -166,7 +167,7 @@ export function TransactionForm({ onAdd }: Props) {
                 <SelectValue placeholder="Selecione uma categoria" />
               </SelectTrigger>
               <SelectContent>
-                {DEFAULT_CATEGORIES.map((c) => (
+                {(type === "income" ? INCOME_CATEGORIES : EXPENSE_CATEGORIES).map((c) => (
                   <SelectItem key={c} value={c}>
                     {c}
                   </SelectItem>
