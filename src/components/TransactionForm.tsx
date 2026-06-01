@@ -49,6 +49,7 @@ interface Props {
 }
 
 export function TransactionForm({ onAdd, onEdit, transaction }: Props) {
+  const isEdit = !!transaction;
   const [open, setOpen] = useState(false);
   const [type, setType] = useState<TransactionType>("expense");
   const [description, setDescription] = useState("");
@@ -56,6 +57,17 @@ export function TransactionForm({ onAdd, onEdit, transaction }: Props) {
   const [category, setCategory] = useState("");
   const [date, setDate] = useState(() => new Date().toISOString().slice(0, 10));
   const [status, setStatus] = useState<ExpenseStatus>("paid");
+
+  useEffect(() => {
+    if (transaction) {
+      setType(transaction.type);
+      setDescription(transaction.description);
+      setAmount(String(transaction.amount).replace(".", ","));
+      setCategory(transaction.category);
+      setDate(transaction.date);
+      setStatus(transaction.status ?? "paid");
+    }
+  }, [transaction]);
 
   function reset() {
     setType("expense");
@@ -80,10 +92,16 @@ export function TransactionForm({ onAdd, onEdit, transaction }: Props) {
       toast.error(parsed.error.issues[0].message);
       return;
     }
-    onAdd(parsed.data);
-    toast.success(type === "income" ? "Receita adicionada" : "Despesa adicionada");
-    reset();
-    setOpen(false);
+    if (isEdit && transaction && onEdit) {
+      onEdit({ ...transaction, ...parsed.data });
+      toast.success("Lançamento atualizado");
+      setOpen(false);
+    } else {
+      onAdd(parsed.data);
+      toast.success(type === "income" ? "Receita adicionada" : "Despesa adicionada");
+      reset();
+      setOpen(false);
+    }
   }
 
   return (
