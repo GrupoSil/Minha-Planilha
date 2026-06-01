@@ -105,7 +105,7 @@ export function TransactionForm({ onAdd }: Props) {
                   ? "bg-income text-income-foreground hover:bg-income/90"
                   : ""
               }
-              onClick={() => setType("income")}
+              onClick={() => { setType("income"); setCategory(""); }}
             >
               Receita
             </Button>
@@ -117,7 +117,7 @@ export function TransactionForm({ onAdd }: Props) {
                   ? "bg-expense text-expense-foreground hover:bg-expense/90"
                   : ""
               }
-              onClick={() => setType("expense")}
+              onClick={() => { setType("expense"); setCategory(""); }}
             >
               Despesa
             </Button>
