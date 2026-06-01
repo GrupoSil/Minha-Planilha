@@ -167,7 +167,7 @@ export function TransactionForm({ onAdd }: Props) {
                 <SelectValue placeholder="Selecione uma categoria" />
               </SelectTrigger>
               <SelectContent>
-                {DEFAULT_CATEGORIES.map((c) => (
+                {(type === "income" ? INCOME_CATEGORIES : EXPENSE_CATEGORIES).map((c) => (
                   <SelectItem key={c} value={c}>
                     {c}
                   </SelectItem>
