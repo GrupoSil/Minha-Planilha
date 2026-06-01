@@ -9,6 +9,7 @@ import { BalanceCards } from "@/components/BalanceCards";
 import { MonthFilter } from "@/components/MonthFilter";
 import { TransactionForm } from "@/components/TransactionForm";
 import { TransactionList } from "@/components/TransactionList";
+import { ThemeToggle } from "@/components/ThemeToggle";
 import { brl, monthLabel } from "@/lib/format";
 
 export const Route = createFileRoute("/")({
@@ -99,14 +100,17 @@ function Home() {
               </p>
             </div>
           </div>
-          <TransactionForm onAdd={add} />
-          <TransactionForm
-            transaction={editingTransaction}
-            onEdit={(t) => { update(t.id, t); setEditingTransaction(null); }}
-            open={!!editingTransaction}
-            onOpenChange={(open) => { if (!open) setEditingTransaction(null); }}
-            onAdd={add}
-          />
+          <div className="flex items-center gap-2">
+            <ThemeToggle />
+            <TransactionForm onAdd={add} />
+            <TransactionForm
+              transaction={editingTransaction}
+              onEdit={(t) => { update(t.id, t); setEditingTransaction(null); }}
+              open={!!editingTransaction}
+              onOpenChange={(open) => { if (!open) setEditingTransaction(null); }}
+              onAdd={add}
+            />
+          </div>
         </div>
       </header>
 
