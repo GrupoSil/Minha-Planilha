@@ -129,7 +129,7 @@ function Dashboard({ transactions, add, remove, update, updateStatus, userEmail 
                 Minha Planilha Financeira
               </h1>
               <p className="text-xs text-muted-foreground">
-                Controle simples de receitas e despesas
+                {userEmail}
               </p>
             </div>
           </div>
@@ -142,6 +142,14 @@ function Dashboard({ transactions, add, remove, update, updateStatus, userEmail 
               open={!!editingTransaction}
               onOpenChange={(open) => { if (!open) setEditingTransaction(null); }}
             />
+            <Button
+              variant="outline"
+              size="icon"
+              onClick={() => supabase.auth.signOut()}
+              title="Sair"
+            >
+              <LogOut className="h-4 w-4" />
+            </Button>
           </div>
         </div>
       </header>
