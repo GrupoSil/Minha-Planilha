@@ -2,7 +2,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Trash2, TrendingDown, TrendingUp } from "lucide-react";
 import { brl, formatDate } from "@/lib/format";
-import type { Transaction } from "@/hooks/use-transactions";
+import type { ExpenseStatus, Transaction } from "@/hooks/use-transactions";
 
 interface Props {
   title: string;
@@ -10,9 +10,17 @@ interface Props {
   items: Transaction[];
   total: number;
   onRemove: (id: string) => void;
+  onToggleStatus?: (id: string, status: ExpenseStatus) => void;
 }
 
-export function TransactionList({ title, variant, items, total, onRemove }: Props) {
+export function TransactionList({
+  title,
+  variant,
+  items,
+  total,
+  onRemove,
+  onToggleStatus,
+}: Props) {
   const isIncome = variant === "income";
   const accentClass = isIncome ? "text-income" : "text-expense";
   const borderClass = isIncome ? "border-l-income" : "border-l-expense";
@@ -33,31 +41,50 @@ export function TransactionList({ title, variant, items, total, onRemove }: Prop
             Nenhum lançamento neste mês
           </p>
         ) : (
-          items.map((t) => (
-            <div
-              key={t.id}
-              className={`flex items-center justify-between gap-2 rounded-md border-l-4 ${borderClass} bg-muted/40 px-3 py-2`}
-            >
-              <div className="min-w-0 flex-1">
-                <p className="truncate text-sm font-medium">{t.description}</p>
-                <p className="text-xs text-muted-foreground">
-                  {t.category} • {formatDate(t.date)}
-                </p>
-              </div>
-              <span className={`text-sm font-semibold ${accentClass}`}>
-                {isIncome ? "+" : "-"} {brl(t.amount)}
-              </span>
-              <Button
-                size="icon"
-                variant="ghost"
-                className="h-7 w-7 text-muted-foreground hover:text-destructive"
-                onClick={() => onRemove(t.id)}
-                aria-label="Remover lançamento"
+          items.map((t) => {
+            const isScheduled = !isIncome && t.status === "scheduled";
+            return (
+              <div
+                key={t.id}
+                className={`flex items-center justify-between gap-2 rounded-md border-l-4 ${borderClass} bg-muted/40 px-3 py-2`}
               >
-                <Trash2 className="h-4 w-4" />
-              </Button>
-            </div>
-          ))
+                <div className="min-w-0 flex-1">
+                  <p className="truncate text-sm font-medium">{t.description}</p>
+                  <p className="text-xs text-muted-foreground">
+                    {t.category} • {formatDate(t.date)}
+                  </p>
+                </div>
+                {!isIncome && onToggleStatus && (
+                  <button
+                    type="button"
+                    onClick={() =>
+                      onToggleStatus(t.id, isScheduled ? "paid" : "scheduled")
+                    }
+                    className={`rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide transition-colors ${
+                      isScheduled
+                        ? "bg-amber-100 text-amber-700 hover:bg-amber-200"
+                        : "bg-income/15 text-income hover:bg-income/25"
+                    }`}
+                    title="Clique para alternar status"
+                  >
+                    {isScheduled ? "Agendada" : "Paga"}
+                  </button>
+                )}
+                <span className={`text-sm font-semibold ${accentClass}`}>
+                  {isIncome ? "+" : "-"} {brl(t.amount)}
+                </span>
+                <Button
+                  size="icon"
+                  variant="ghost"
+                  className="h-7 w-7 text-muted-foreground hover:text-destructive"
+                  onClick={() => onRemove(t.id)}
+                  aria-label="Remover lançamento"
+                >
+                  <Trash2 className="h-4 w-4" />
+                </Button>
+              </div>
+            );
+          })
         )}
       </CardContent>
     </Card>
