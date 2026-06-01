@@ -139,9 +139,12 @@ function Dashboard({ transactions, add, remove, update, updateStatus, userEmail 
             <TransactionForm
               onAdd={add}
               transaction={editingTransaction}
-              onEdit={(t) => { update(t.id, t); setEditingTransaction(null); }}
-              open={!!editingTransaction}
-              onOpenChange={(open) => { if (!open) setEditingTransaction(null); }}
+              onEdit={(t) => { update(t.id, t); setEditingTransaction(null); setFormOpen(false); }}
+              open={formOpen || !!editingTransaction}
+              onOpenChange={(open) => {
+                setFormOpen(open);
+                if (!open) setEditingTransaction(null);
+              }}
             />
             <Button
               variant="outline"
