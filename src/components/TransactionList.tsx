@@ -11,6 +11,7 @@ interface Props {
   total: number;
   onRemove: (id: string) => void;
   onToggleStatus?: (id: string, status: ExpenseStatus) => void;
+  onEdit?: (t: Transaction) => void;
 }
 
 export function TransactionList({

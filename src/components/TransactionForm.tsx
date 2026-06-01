@@ -44,9 +44,11 @@ const schema = z
 
 interface Props {
   onAdd: (t: Omit<Transaction, "id">) => void;
+  onEdit?: (t: Transaction) => void;
+  transaction?: Transaction | null;
 }
 
-export function TransactionForm({ onAdd }: Props) {
+export function TransactionForm({ onAdd, onEdit, transaction }: Props) {
   const [open, setOpen] = useState(false);
   const [type, setType] = useState<TransactionType>("expense");
   const [description, setDescription] = useState("");
