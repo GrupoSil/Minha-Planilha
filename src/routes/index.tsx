@@ -96,6 +96,13 @@ function Home() {
             </div>
           </div>
           <TransactionForm onAdd={add} />
+          <TransactionForm
+            transaction={editingTransaction}
+            onEdit={(t) => { update(t.id, t); setEditingTransaction(null); }}
+            open={!!editingTransaction}
+            onOpenChange={(open) => { if (!open) setEditingTransaction(null); }}
+            onAdd={add}
+          />
         </div>
       </header>
 
