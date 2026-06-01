@@ -74,6 +74,8 @@ export function TransactionForm({
       setCategory(transaction.category);
       setDate(transaction.date);
       setStatus(transaction.status ?? "paid");
+    } else {
+      reset();
     }
   }, [transaction]);
 
