@@ -3,7 +3,7 @@ import { useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Toaster } from "@/components/ui/sonner";
 import { Download, Wallet } from "lucide-react";
-import { useTransactions } from "@/hooks/use-transactions";
+import { useTransactions, type Transaction } from "@/hooks/use-transactions";
 import { SummaryCards } from "@/components/SummaryCards";
 import { BalanceCards } from "@/components/BalanceCards";
 import { MonthFilter } from "@/components/MonthFilter";
