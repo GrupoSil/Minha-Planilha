@@ -87,5 +87,11 @@ export function useTransactions() {
     );
   }, []);
 
-  return { transactions, add, remove, updateStatus };
+  const update = useCallback((id: string, patch: Partial<Omit<Transaction, "id">>) => {
+    setTransactions((prev) =>
+      prev.map((t) => (t.id === id ? { ...t, ...patch } : t)),
+    );
+  }, []);
+
+  return { transactions, add, remove, update, updateStatus };
 }

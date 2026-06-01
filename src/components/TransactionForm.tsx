@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { z } from "zod";
 import { Button } from "@/components/ui/button";
 import {
@@ -44,9 +44,20 @@ const schema = z
 
 interface Props {
   onAdd: (t: Omit<Transaction, "id">) => void;
+  onEdit?: (t: Transaction) => void;
+  transaction?: Transaction | null;
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
 }
 
-export function TransactionForm({ onAdd }: Props) {
+export function TransactionForm({
+  onAdd,
+  onEdit,
+  transaction,
+  open: openProp,
+  onOpenChange,
+}: Props) {
+  const isEdit = !!transaction;
   const [open, setOpen] = useState(false);
   const [type, setType] = useState<TransactionType>("expense");
   const [description, setDescription] = useState("");
@@ -54,6 +65,17 @@ export function TransactionForm({ onAdd }: Props) {
   const [category, setCategory] = useState("");
   const [date, setDate] = useState(() => new Date().toISOString().slice(0, 10));
   const [status, setStatus] = useState<ExpenseStatus>("paid");
+
+  useEffect(() => {
+    if (transaction) {
+      setType(transaction.type);
+      setDescription(transaction.description);
+      setAmount(String(transaction.amount).replace(".", ","));
+      setCategory(transaction.category);
+      setDate(transaction.date);
+      setStatus(transaction.status ?? "paid");
+    }
+  }, [transaction]);
 
   function reset() {
     setType("expense");
@@ -78,22 +100,40 @@ export function TransactionForm({ onAdd }: Props) {
       toast.error(parsed.error.issues[0].message);
       return;
     }
-    onAdd(parsed.data);
-    toast.success(type === "income" ? "Receita adicionada" : "Despesa adicionada");
-    reset();
-    setOpen(false);
+    if (isEdit && transaction && onEdit) {
+      onEdit({ ...transaction, ...parsed.data });
+      toast.success("Lançamento atualizado");
+      setOpen(false);
+    } else {
+      onAdd(parsed.data);
+      toast.success(type === "income" ? "Receita adicionada" : "Despesa adicionada");
+      reset();
+      setOpen(false);
+    }
   }
 
+  const isControlled = openProp !== undefined;
+  const dialogOpen = isControlled ? openProp : open;
+  const setDialogOpen = (v: boolean) => {
+    if (isControlled) {
+      onOpenChange?.(v);
+    } else {
+      setOpen(v);
+    }
+  };
+
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger asChild>
-        <Button size="lg">
-          <Plus className="mr-1 h-4 w-4" /> Novo lançamento
-        </Button>
-      </DialogTrigger>
+    <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
+      {!isEdit && (
+        <DialogTrigger asChild>
+          <Button size="lg">
+            <Plus className="mr-1 h-4 w-4" /> Novo lançamento
+          </Button>
+        </DialogTrigger>
+      )}
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle>Novo lançamento</DialogTitle>
+          <DialogTitle>{isEdit ? "Editar lançamento" : "Novo lançamento"}</DialogTitle>
         </DialogHeader>
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="grid grid-cols-2 gap-2">

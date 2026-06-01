@@ -1,6 +1,6 @@
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Trash2, TrendingDown, TrendingUp } from "lucide-react";
+import { Pencil, Trash2, TrendingDown, TrendingUp } from "lucide-react";
 import { brl, formatDate } from "@/lib/format";
 import type { ExpenseStatus, Transaction } from "@/hooks/use-transactions";
 
@@ -11,6 +11,7 @@ interface Props {
   total: number;
   onRemove: (id: string) => void;
   onToggleStatus?: (id: string, status: ExpenseStatus) => void;
+  onEdit?: (t: Transaction) => void;
 }
 
 export function TransactionList({
@@ -20,6 +21,7 @@ export function TransactionList({
   total,
   onRemove,
   onToggleStatus,
+  onEdit,
 }: Props) {
   const isIncome = variant === "income";
   const accentClass = isIncome ? "text-income" : "text-expense";
@@ -73,6 +75,17 @@ export function TransactionList({
                 <span className={`text-sm font-semibold ${accentClass}`}>
                   {isIncome ? "+" : "-"} {brl(t.amount)}
                 </span>
+                {onEdit && (
+                  <Button
+                    size="icon"
+                    variant="ghost"
+                    className="h-7 w-7 text-muted-foreground hover:text-primary"
+                    onClick={() => onEdit(t)}
+                    aria-label="Editar lançamento"
+                  >
+                    <Pencil className="h-4 w-4" />
+                  </Button>
+                )}
                 <Button
                   size="icon"
                   variant="ghost"

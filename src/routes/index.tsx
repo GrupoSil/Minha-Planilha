@@ -3,7 +3,7 @@ import { useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Toaster } from "@/components/ui/sonner";
 import { Download, Wallet } from "lucide-react";
-import { useTransactions } from "@/hooks/use-transactions";
+import { useTransactions, type Transaction } from "@/hooks/use-transactions";
 import { SummaryCards } from "@/components/SummaryCards";
 import { BalanceCards } from "@/components/BalanceCards";
 import { MonthFilter } from "@/components/MonthFilter";
@@ -32,10 +32,11 @@ export const Route = createFileRoute("/")({
 });
 
 function Home() {
-  const { transactions, add, remove, updateStatus } = useTransactions();
+  const { transactions, add, remove, update, updateStatus } = useTransactions();
   const today = new Date();
   const [year, setYear] = useState(today.getFullYear());
   const [month, setMonth] = useState(today.getMonth());
+  const [editingTransaction, setEditingTransaction] = useState<Transaction | null>(null);
 
   const monthTx = useMemo(
     () =>
@@ -95,6 +96,13 @@ function Home() {
             </div>
           </div>
           <TransactionForm onAdd={add} />
+          <TransactionForm
+            transaction={editingTransaction}
+            onEdit={(t) => { update(t.id, t); setEditingTransaction(null); }}
+            open={!!editingTransaction}
+            onOpenChange={(open) => { if (!open) setEditingTransaction(null); }}
+            onAdd={add}
+          />
         </div>
       </header>
 
@@ -122,6 +130,7 @@ function Home() {
             items={incomes}
             total={totalIncome}
             onRemove={remove}
+            onEdit={setEditingTransaction}
           />
           <TransactionList
             title="Despesas"
@@ -130,6 +139,7 @@ function Home() {
             total={totalExpense}
             onRemove={remove}
             onToggleStatus={updateStatus}
+            onEdit={setEditingTransaction}
           />
         </div>
 
