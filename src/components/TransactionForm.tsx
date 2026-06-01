@@ -112,16 +112,28 @@ export function TransactionForm({
     }
   }
 
+  const isControlled = openProp !== undefined;
+  const dialogOpen = isControlled ? openProp : open;
+  const setDialogOpen = (v: boolean) => {
+    if (isControlled) {
+      onOpenChange?.(v);
+    } else {
+      setOpen(v);
+    }
+  };
+
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger asChild>
-        <Button size="lg">
-          <Plus className="mr-1 h-4 w-4" /> Novo lançamento
-        </Button>
-      </DialogTrigger>
+    <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
+      {!isEdit && (
+        <DialogTrigger asChild>
+          <Button size="lg">
+            <Plus className="mr-1 h-4 w-4" /> Novo lançamento
+          </Button>
+        </DialogTrigger>
+      )}
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle>Novo lançamento</DialogTitle>
+          <DialogTitle>{isEdit ? "Editar lançamento" : "Novo lançamento"}</DialogTitle>
         </DialogHeader>
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="grid grid-cols-2 gap-2">
