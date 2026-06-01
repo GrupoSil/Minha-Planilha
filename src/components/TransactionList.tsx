@@ -1,6 +1,6 @@
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Trash2, TrendingDown, TrendingUp } from "lucide-react";
+import { Pencil, Trash2, TrendingDown, TrendingUp } from "lucide-react";
 import { brl, formatDate } from "@/lib/format";
 import type { ExpenseStatus, Transaction } from "@/hooks/use-transactions";
 
