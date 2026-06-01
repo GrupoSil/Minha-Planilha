@@ -36,6 +36,7 @@ function Home() {
   const today = new Date();
   const [year, setYear] = useState(today.getFullYear());
   const [month, setMonth] = useState(today.getMonth());
+  const [editingTransaction, setEditingTransaction] = useState<Transaction | null>(null);
 
   const monthTx = useMemo(
     () =>
