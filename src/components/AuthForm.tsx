@@ -1,0 +1,109 @@
+import { useState } from "react";
+import { Wallet } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { toast } from "sonner";
+import { supabase } from "@/integrations/supabase/client";
+
+type Mode = "login" | "signup";
+
+export function AuthForm() {
+  const [mode, setMode] = useState<Mode>("login");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [loading, setLoading] = useState(false);
+
+  async function handleSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    if (!email || password.length < 6) {
+      toast.error("Informe um email válido e senha com no mínimo 6 caracteres");
+      return;
+    }
+    setLoading(true);
+    try {
+      if (mode === "signup") {
+        const { error } = await supabase.auth.signUp({
+          email,
+          password,
+          options: { emailRedirectTo: `${window.location.origin}/` },
+        });
+        if (error) throw error;
+        toast.success(
+          "Conta criada! Verifique seu email para confirmar o cadastro.",
+        );
+      } else {
+        const { error } = await supabase.auth.signInWithPassword({
+          email,
+          password,
+        });
+        if (error) throw error;
+        toast.success("Bem-vindo de volta!");
+      }
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : "Erro ao autenticar";
+      toast.error(msg);
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  return (
+    <div className="flex min-h-screen items-center justify-center bg-background px-4">
+      <div className="w-full max-w-sm space-y-6 rounded-xl border bg-card p-6 shadow-sm">
+        <div className="flex flex-col items-center text-center">
+          <div className="rounded-lg bg-primary/10 p-2">
+            <Wallet className="h-6 w-6 text-primary" />
+          </div>
+          <h1 className="mt-3 text-lg font-semibold">Minha Planilha Financeira</h1>
+          <p className="text-xs text-muted-foreground">
+            {mode === "login" ? "Entre na sua conta" : "Crie sua conta"}
+          </p>
+        </div>
+
+        <form onSubmit={handleSubmit} className="space-y-3">
+          <div className="space-y-1.5">
+            <Label htmlFor="email">Email</Label>
+            <Input
+              id="email"
+              type="email"
+              autoComplete="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              placeholder="voce@exemplo.com"
+            />
+          </div>
+          <div className="space-y-1.5">
+            <Label htmlFor="password">Senha</Label>
+            <Input
+              id="password"
+              type="password"
+              autoComplete={mode === "login" ? "current-password" : "new-password"}
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              placeholder="Mínimo 6 caracteres"
+            />
+          </div>
+          <Button type="submit" className="w-full" disabled={loading}>
+            {loading
+              ? "Aguarde..."
+              : mode === "login"
+                ? "Entrar"
+                : "Criar conta"}
+          </Button>
+        </form>
+
+        <p className="text-center text-xs text-muted-foreground">
+          {mode === "login" ? "Ainda não tem conta?" : "Já tem uma conta?"}{" "}
+          <button
+            type="button"
+            className="font-medium text-primary hover:underline"
+            onClick={() => setMode(mode === "login" ? "signup" : "login")}
+          >
+            {mode === "login" ? "Criar conta" : "Entrar"}
+          </button>
+        </p>
+      </div>
+    </div>
+  );
+}

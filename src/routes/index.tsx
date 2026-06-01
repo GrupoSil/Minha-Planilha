@@ -2,8 +2,11 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Toaster } from "@/components/ui/sonner";
-import { Download, Wallet } from "lucide-react";
+import { Download, LogOut, Wallet } from "lucide-react";
 import { useTransactions, type Transaction } from "@/hooks/use-transactions";
+import { useAuth } from "@/hooks/use-auth";
+import { supabase } from "@/integrations/supabase/client";
+import { AuthForm } from "@/components/AuthForm";
 import { SummaryCards } from "@/components/SummaryCards";
 import { BalanceCards } from "@/components/BalanceCards";
 import { MonthFilter } from "@/components/MonthFilter";
@@ -33,7 +36,37 @@ export const Route = createFileRoute("/")({
 });
 
 function Home() {
+  const { user, loading: authLoading } = useAuth();
   const { transactions, add, remove, update, updateStatus } = useTransactions();
+
+  if (authLoading) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-background text-sm text-muted-foreground">
+        Carregando...
+      </div>
+    );
+  }
+  if (!user) {
+    return (
+      <>
+        <Toaster richColors position="top-right" />
+        <AuthForm />
+      </>
+    );
+  }
+  return <Dashboard transactions={transactions} add={add} remove={remove} update={update} updateStatus={updateStatus} userEmail={user.email ?? ""} />;
+}
+
+interface DashboardProps {
+  transactions: Transaction[];
+  add: ReturnType<typeof useTransactions>["add"];
+  remove: ReturnType<typeof useTransactions>["remove"];
+  update: ReturnType<typeof useTransactions>["update"];
+  updateStatus: ReturnType<typeof useTransactions>["updateStatus"];
+  userEmail: string;
+}
+
+function Dashboard({ transactions, add, remove, update, updateStatus, userEmail }: DashboardProps) {
   const today = new Date();
   const [year, setYear] = useState(today.getFullYear());
   const [month, setMonth] = useState(today.getMonth());
@@ -96,7 +129,7 @@ function Home() {
                 Minha Planilha Financeira
               </h1>
               <p className="text-xs text-muted-foreground">
-                Controle simples de receitas e despesas
+                {userEmail}
               </p>
             </div>
           </div>
@@ -109,6 +142,14 @@ function Home() {
               open={!!editingTransaction}
               onOpenChange={(open) => { if (!open) setEditingTransaction(null); }}
             />
+            <Button
+              variant="outline"
+              size="icon"
+              onClick={() => supabase.auth.signOut()}
+              title="Sair"
+            >
+              <LogOut className="h-4 w-4" />
+            </Button>
           </div>
         </div>
       </header>
