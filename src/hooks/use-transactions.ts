@@ -202,9 +202,11 @@ export function useTransactions() {
 
   const update = useCallback(
     async (id: string, patch: Partial<Omit<Transaction, "id">>) => {
-      const dbPatch = {
-        ...patch,
-        ...(patch.type === "income" ? { status: null } : {}),
+      const { kind, ...rest } = patch;
+      const dbPatch: Record<string, unknown> = {
+        ...rest,
+        ...(patch.type === "income" ? { status: null, expense_kind: null } : {}),
+        ...(kind !== undefined ? { expense_kind: kind } : {}),
       };
       const { error } = await supabase
         .from("transactions")
