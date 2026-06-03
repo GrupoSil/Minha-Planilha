@@ -260,6 +260,28 @@ export function TransactionForm({
             </div>
           )}
 
+          {type === "expense" && (
+            <div className="space-y-1.5">
+              <Label>Tipo da despesa</Label>
+              <div className="grid grid-cols-2 gap-2">
+                <Button
+                  type="button"
+                  variant={kind === "direta" ? "default" : "outline"}
+                  onClick={() => setKind("direta")}
+                >
+                  Direta
+                </Button>
+                <Button
+                  type="button"
+                  variant={kind === "indireta" ? "default" : "outline"}
+                  onClick={() => setKind("indireta")}
+                >
+                  Indireta
+                </Button>
+              </div>
+            </div>
+          )}
+
           <DialogFooter>
             <Button type="submit" className="w-full">
               Salvar
