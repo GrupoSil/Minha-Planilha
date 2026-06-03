@@ -1,49 +1,35 @@
-## Plano: status das despesas + dois saldos
+## Plano: marcar despesas agendadas como pagas automaticamente na data
 
-### Comportamento
+Abordagem híbrida: cron diário no backend + verificação no cliente ao abrir o app.
 
-- Toda despesa passa a ter um **status**: `Paga` ou `Agendada` (definido no formulário; padrão = Paga).
-- **Saldo Atual em Conta** = Receitas do mês − despesas **pagas** do mês.
-- **Saldo Futuro** = Receitas do mês − **todas** as despesas do mês (pagas + agendadas).
-- O card "Saldo" sai do bloco de resumo no topo. O topo passa a mostrar só **Receitas** e **Despesas** (em 2 colunas).
-- Abaixo do quadro de Receitas/Despesas, dois novos cards lado a lado: **Saldo Atual em Conta** e **Saldo Futuro**.
-- Receitas continuam contando integralmente (sem status), conforme o esboço.
+### 1. Cron diário (backend)
 
-### Mudanças no formulário (`TransactionForm`)
+- Habilitar extensões `pg_cron` e `pg_net` (se ainda não estiverem).
+- Criar job que roda todo dia às 00:05 (horário do servidor) executando:
+  ```sql
+  UPDATE public.transactions
+  SET status = 'paid'
+  WHERE type = 'expense'
+    AND status = 'scheduled'
+    AND date <= CURRENT_DATE;
+  ```
+- Job 100% SQL — sem necessidade de endpoint HTTP, server function ou secret extra.
 
-- Quando o tipo for **Despesa**, exibir um seletor de status: `Paga` / `Agendada` (padrão `Paga`).
-- Quando o tipo for **Receita**, o seletor não aparece.
-- Validação Zod: `status` obrigatório quando `type === "expense"`.
+### 2. Verificação no cliente
 
-### Mudanças na lista de despesas (`TransactionList`)
-
-- Cada item de despesa mostra um badge "Paga" (neutro/verde) ou "Agendada" (âmbar).
-- Permitir alternar o status com um clique no badge (toggle rápido), para facilitar marcar como paga depois.
-
-### Modelo de dados
-
-- `Transaction` ganha campo opcional `status?: "paid" | "scheduled"` (usado só em despesas).
-- Migração leve no hook: ao carregar do `localStorage`, despesas sem `status` são tratadas como `"paid"` (compatibilidade com lançamentos antigos).
-- Novo método `updateStatus(id, status)` no `useTransactions`.
-
-### Resumo / saldos
-
-- `SummaryCards` passa a renderizar apenas Receitas e Despesas (2 colunas).
-- Novo componente `BalanceCards` (ou seção dentro de `index.tsx`) com:
-  - Saldo Atual em Conta (verde se ≥ 0, vermelho se < 0)
-  - Saldo Futuro (mesma regra de cor)
-- Posição: logo após o grid `Receitas | Despesas`, antes do rodapé com contagem.
-- Rodapé passa a mostrar saldo atual e saldo futuro (substituindo o "Saldo" único).
-
-### CSV
-
-- Exportação ganha coluna **Status** para despesas (vazio para receitas).
+- Em `src/hooks/use-transactions.ts`, logo após `fetchAll` carregar as transações do usuário, rodar um update local:
+  - Identificar despesas com `status === "scheduled"` e `date <= hoje`.
+  - Se houver alguma, executar um `UPDATE` no Supabase filtrando por `user_id`, `type='expense'`, `status='scheduled'` e `date <= hoje`.
+  - Atualizar o estado local refletindo `status = "paid"` nessas transações.
+- Garante que o usuário vê o status correto mesmo se entrar antes do cron rodar, ou se o cron falhar.
 
 ### Arquivos afetados
 
-- `src/hooks/use-transactions.ts` — tipo `Transaction`, migração, `updateStatus`.
-- `src/components/TransactionForm.tsx` — seletor de status para despesas.
-- `src/components/TransactionList.tsx` — badge de status com toggle.
-- `src/components/SummaryCards.tsx` — remover card Saldo (vira 2 colunas).
-- `src/components/BalanceCards.tsx` — novo, com Saldo Atual e Saldo Futuro.
-- `src/routes/index.tsx` — calcular os dois saldos, reposicionar e ajustar CSV/rodapé.
+- `src/hooks/use-transactions.ts` — adicionar a verificação/auto-update no cliente após o fetch.
+- Migration / cron job — criar via ferramenta de banco (cron usa `insert` tool, não migration, pois é dado e não schema).
+
+### Comportamento esperado
+
+- Despesa criada com data futura e status "Agendada" continua aparecendo como agendada.
+- Quando chega o dia (ou passa), na próxima abertura do app (ou no próximo ciclo do cron) ela passa automaticamente para "Paga".
+- O usuário ainda pode alternar manualmente o status a qualquer momento clicando no badge.
