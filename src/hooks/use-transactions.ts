@@ -86,7 +86,7 @@ export function useTransactions() {
 
     const { data, error } = await supabase
       .from("transactions")
-      .select("id, type, description, amount, category, date, status")
+      .select("id, type, description, amount, category, date, status, expense_kind")
       .eq("user_id", uid)
       .order("date", { ascending: false });
     if (error) {
