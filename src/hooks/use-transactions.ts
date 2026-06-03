@@ -70,6 +70,16 @@ export function useTransactions() {
   const [loading, setLoading] = useState(true);
 
   const fetchAll = useCallback(async (uid: string) => {
+    const today = new Date().toISOString().slice(0, 10);
+    // Auto-promove despesas agendadas cuja data já chegou
+    await supabase
+      .from("transactions")
+      .update({ status: "paid" })
+      .eq("user_id", uid)
+      .eq("type", "expense")
+      .eq("status", "scheduled")
+      .lte("date", today);
+
     const { data, error } = await supabase
       .from("transactions")
       .select("id, type, description, amount, category, date, status")
