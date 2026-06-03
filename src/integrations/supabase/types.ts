@@ -21,6 +21,7 @@ export type Database = {
           created_at: string
           date: string
           description: string
+          expense_kind: string | null
           id: string
           status: string | null
           type: string
@@ -32,6 +33,7 @@ export type Database = {
           created_at?: string
           date: string
           description: string
+          expense_kind?: string | null
           id?: string
           status?: string | null
           type: string
@@ -43,6 +45,7 @@ export type Database = {
           created_at?: string
           date?: string
           description?: string
+          expense_kind?: string | null
           id?: string
           status?: string | null
           type?: string
