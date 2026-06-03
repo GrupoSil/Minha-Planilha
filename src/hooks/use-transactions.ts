@@ -4,6 +4,7 @@ import { useAuth } from "@/hooks/use-auth";
 
 export type TransactionType = "income" | "expense";
 export type ExpenseStatus = "paid" | "scheduled";
+export type ExpenseKind = "direta" | "indireta";
 
 export interface Transaction {
   id: string;
@@ -13,6 +14,7 @@ export interface Transaction {
   category: string;
   date: string; // ISO yyyy-mm-dd
   status?: ExpenseStatus; // only for expenses
+  kind?: ExpenseKind; // only for expenses
 }
 
 const STORAGE_KEY = "mpf:transactions";
