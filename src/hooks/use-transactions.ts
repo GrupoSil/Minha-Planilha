@@ -51,6 +51,7 @@ function rowToTransaction(r: {
   category: string;
   date: string;
   status: string | null;
+  expense_kind: string | null;
 }): Transaction {
   const t: Transaction = {
     id: r.id,
@@ -62,6 +63,7 @@ function rowToTransaction(r: {
   };
   if (t.type === "expense") {
     t.status = (r.status as ExpenseStatus | null) ?? "paid";
+    t.kind = (r.expense_kind as ExpenseKind | null) ?? "direta";
   }
   return t;
 }
