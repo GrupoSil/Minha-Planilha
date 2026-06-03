@@ -183,7 +183,11 @@ function Dashboard({ transactions, add, remove, update, updateStatus, userEmail 
           </Button>
         </div>
 
-        <SummaryCards income={totalIncome} expense={totalExpense} />
+        <SummaryCards
+          income={totalIncome}
+          directExpense={totalDirectExpense}
+          indirectExpense={totalIndirectExpense}
+        />
 
         <div className="grid gap-4 md:grid-cols-2">
           <TransactionList
@@ -194,15 +198,26 @@ function Dashboard({ transactions, add, remove, update, updateStatus, userEmail 
             onRemove={remove}
             onEdit={setEditingTransaction}
           />
-          <TransactionList
-            title="Despesas"
-            variant="expense"
-            items={expenses}
-            total={totalExpense}
-            onRemove={remove}
-            onToggleStatus={updateStatus}
-            onEdit={setEditingTransaction}
-          />
+          <div className="space-y-4">
+            <TransactionList
+              title="Despesas Diretas"
+              variant="expense"
+              items={directExpenses}
+              total={totalDirectExpense}
+              onRemove={remove}
+              onToggleStatus={updateStatus}
+              onEdit={setEditingTransaction}
+            />
+            <TransactionList
+              title="Despesas Indiretas"
+              variant="expense"
+              items={indirectExpenses}
+              total={totalIndirectExpense}
+              onRemove={remove}
+              onToggleStatus={updateStatus}
+              onEdit={setEditingTransaction}
+            />
+          </div>
         </div>
 
         <BalanceCards current={currentBalance} future={futureBalance} />
