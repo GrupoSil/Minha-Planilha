@@ -4,6 +4,7 @@ import { useAuth } from "@/hooks/use-auth";
 
 export type TransactionType = "income" | "expense";
 export type ExpenseStatus = "paid" | "scheduled";
+export type ExpenseKind = "direta" | "indireta";
 
 export interface Transaction {
   id: string;
@@ -13,6 +14,7 @@ export interface Transaction {
   category: string;
   date: string; // ISO yyyy-mm-dd
   status?: ExpenseStatus; // only for expenses
+  kind?: ExpenseKind; // only for expenses
 }
 
 const STORAGE_KEY = "mpf:transactions";
@@ -49,6 +51,7 @@ function rowToTransaction(r: {
   category: string;
   date: string;
   status: string | null;
+  expense_kind: string | null;
 }): Transaction {
   const t: Transaction = {
     id: r.id,
@@ -60,6 +63,7 @@ function rowToTransaction(r: {
   };
   if (t.type === "expense") {
     t.status = (r.status as ExpenseStatus | null) ?? "paid";
+    t.kind = (r.expense_kind as ExpenseKind | null) ?? "direta";
   }
   return t;
 }
@@ -82,7 +86,7 @@ export function useTransactions() {
 
     const { data, error } = await supabase
       .from("transactions")
-      .select("id, type, description, amount, category, date, status")
+      .select("id, type, description, amount, category, date, status, expense_kind")
       .eq("user_id", uid)
       .order("date", { ascending: false });
     if (error) {
@@ -157,11 +161,12 @@ export function useTransactions() {
         category: t.category,
         date: t.date,
         status: t.type === "expense" ? (t.status ?? "paid") : null,
+        expense_kind: t.type === "expense" ? (t.kind ?? "direta") : null,
       };
       const { data, error } = await supabase
         .from("transactions")
         .insert(payload)
-        .select("id, type, description, amount, category, date, status")
+        .select("id, type, description, amount, category, date, status, expense_kind")
         .single();
       if (error || !data) {
         console.error("Insert failed", error);
@@ -197,10 +202,20 @@ export function useTransactions() {
 
   const update = useCallback(
     async (id: string, patch: Partial<Omit<Transaction, "id">>) => {
+      const { kind, ...rest } = patch;
       const dbPatch = {
-        ...patch,
-        ...(patch.type === "income" ? { status: null } : {}),
-      };
+        ...rest,
+        ...(patch.type === "income" ? { status: null, expense_kind: null } : {}),
+        ...(kind !== undefined ? { expense_kind: kind } : {}),
+      } satisfies Partial<{
+        type: string;
+        description: string;
+        amount: number;
+        category: string;
+        date: string;
+        status: string | null;
+        expense_kind: string | null;
+      }>;
       const { error } = await supabase
         .from("transactions")
         .update(dbPatch)

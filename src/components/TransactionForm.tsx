@@ -23,6 +23,7 @@ import { toast } from "sonner";
 import {
   EXPENSE_CATEGORIES,
   INCOME_CATEGORIES,
+  type ExpenseKind,
   type ExpenseStatus,
   type Transaction,
   type TransactionType,
@@ -36,10 +37,15 @@ const schema = z
     category: z.string().min(1, "Selecione uma categoria"),
     date: z.string().min(1, "Data obrigatória"),
     status: z.enum(["paid", "scheduled"]).optional(),
+    kind: z.enum(["direta", "indireta"]).optional(),
   })
   .refine((d) => d.type !== "expense" || !!d.status, {
     message: "Selecione o status da despesa",
     path: ["status"],
+  })
+  .refine((d) => d.type !== "expense" || !!d.kind, {
+    message: "Selecione se a despesa é direta ou indireta",
+    path: ["kind"],
   });
 
 interface Props {
@@ -65,6 +71,7 @@ export function TransactionForm({
   const [category, setCategory] = useState("");
   const [date, setDate] = useState(() => new Date().toISOString().slice(0, 10));
   const [status, setStatus] = useState<ExpenseStatus>("paid");
+  const [kind, setKind] = useState<ExpenseKind>("direta");
 
   useEffect(() => {
     if (transaction) {
@@ -74,6 +81,7 @@ export function TransactionForm({
       setCategory(transaction.category);
       setDate(transaction.date);
       setStatus(transaction.status ?? "paid");
+      setKind(transaction.kind ?? "direta");
     } else {
       reset();
     }
@@ -86,6 +94,7 @@ export function TransactionForm({
     setCategory("");
     setDate(new Date().toISOString().slice(0, 10));
     setStatus("paid");
+    setKind("direta");
   }
 
   function handleSubmit(e: React.FormEvent) {
@@ -97,6 +106,7 @@ export function TransactionForm({
       category,
       date,
       status: type === "expense" ? status : undefined,
+      kind: type === "expense" ? kind : undefined,
     });
     if (!parsed.success) {
       toast.error(parsed.error.issues[0].message);
@@ -247,6 +257,28 @@ export function TransactionForm({
               <p className="text-[11px] text-muted-foreground">
                 Pagas entram no Saldo Atual. Agendadas só entram no Saldo Futuro.
               </p>
+            </div>
+          )}
+
+          {type === "expense" && (
+            <div className="space-y-1.5">
+              <Label>Tipo da despesa</Label>
+              <div className="grid grid-cols-2 gap-2">
+                <Button
+                  type="button"
+                  variant={kind === "direta" ? "default" : "outline"}
+                  onClick={() => setKind("direta")}
+                >
+                  Direta
+                </Button>
+                <Button
+                  type="button"
+                  variant={kind === "indireta" ? "default" : "outline"}
+                  onClick={() => setKind("indireta")}
+                >
+                  Indireta
+                </Button>
+              </div>
             </div>
           )}
 
