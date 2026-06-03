@@ -93,8 +93,15 @@ function Dashboard({ transactions, add, remove, update, updateStatus, userEmail 
   const totalPaidExpense = expenses
     .filter((t) => t.status !== "scheduled")
     .reduce((s, t) => s + t.amount, 0);
-  const currentBalance = totalIncome - totalPaidExpense;
-  const futureBalance = totalIncome - totalExpense;
+  const currentBalance = transactions.reduce((s, t) => {
+    if (t.type === "income") return s + t.amount;
+    if (t.status !== "scheduled") return s - t.amount;
+    return s;
+  }, 0);
+  const futureBalance = transactions.reduce(
+    (s, t) => (t.type === "income" ? s + t.amount : s - t.amount),
+    0,
+  );
 
   function exportCsv() {
     const header = ["Data", "Tipo", "Descrição", "Categoria", "Status", "Valor"];
