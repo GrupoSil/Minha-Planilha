@@ -88,11 +88,12 @@ function Dashboard({ transactions, add, remove, update, updateStatus, userEmail 
   const expenses = monthTx
     .filter((t) => t.type === "expense")
     .sort((a, b) => a.date.localeCompare(b.date));
+  const directExpenses = expenses.filter((t) => (t.kind ?? "direta") === "direta");
+  const indirectExpenses = expenses.filter((t) => t.kind === "indireta");
   const totalIncome = incomes.reduce((s, t) => s + t.amount, 0);
   const totalExpense = expenses.reduce((s, t) => s + t.amount, 0);
-  const totalPaidExpense = expenses
-    .filter((t) => t.status !== "scheduled")
-    .reduce((s, t) => s + t.amount, 0);
+  const totalDirectExpense = directExpenses.reduce((s, t) => s + t.amount, 0);
+  const totalIndirectExpense = indirectExpenses.reduce((s, t) => s + t.amount, 0);
   const currentBalance = transactions.reduce((s, t) => {
     if (t.type === "income") return s + t.amount;
     if (t.status !== "scheduled") return s - t.amount;
