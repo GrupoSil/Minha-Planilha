@@ -106,6 +106,7 @@ export function TransactionForm({
       category,
       date,
       status: type === "expense" ? status : undefined,
+      kind: type === "expense" ? kind : undefined,
     });
     if (!parsed.success) {
       toast.error(parsed.error.issues[0].message);
