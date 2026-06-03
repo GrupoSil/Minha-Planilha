@@ -91,7 +91,7 @@ function Dashboard({ transactions, add, remove, update, updateStatus, userEmail 
   const directExpenses = expenses.filter((t) => (t.kind ?? "direta") === "direta");
   const indirectExpenses = expenses.filter((t) => t.kind === "indireta");
   const totalIncome = incomes.reduce((s, t) => s + t.amount, 0);
-  void expenses;
+  
   const totalDirectExpense = directExpenses.reduce((s, t) => s + t.amount, 0);
   const totalIndirectExpense = indirectExpenses.reduce((s, t) => s + t.amount, 0);
   const currentBalance = transactions.reduce((s, t) => {
