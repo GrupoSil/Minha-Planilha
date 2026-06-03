@@ -161,11 +161,12 @@ export function useTransactions() {
         category: t.category,
         date: t.date,
         status: t.type === "expense" ? (t.status ?? "paid") : null,
+        expense_kind: t.type === "expense" ? (t.kind ?? "direta") : null,
       };
       const { data, error } = await supabase
         .from("transactions")
         .insert(payload)
-        .select("id, type, description, amount, category, date, status")
+        .select("id, type, description, amount, category, date, status, expense_kind")
         .single();
       if (error || !data) {
         console.error("Insert failed", error);
