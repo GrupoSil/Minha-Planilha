@@ -71,6 +71,7 @@ export function TransactionForm({
   const [category, setCategory] = useState("");
   const [date, setDate] = useState(() => new Date().toISOString().slice(0, 10));
   const [status, setStatus] = useState<ExpenseStatus>("paid");
+  const [kind, setKind] = useState<ExpenseKind>("direta");
 
   useEffect(() => {
     if (transaction) {
@@ -80,6 +81,7 @@ export function TransactionForm({
       setCategory(transaction.category);
       setDate(transaction.date);
       setStatus(transaction.status ?? "paid");
+      setKind(transaction.kind ?? "direta");
     } else {
       reset();
     }
@@ -92,6 +94,7 @@ export function TransactionForm({
     setCategory("");
     setDate(new Date().toISOString().slice(0, 10));
     setStatus("paid");
+    setKind("direta");
   }
 
   function handleSubmit(e: React.FormEvent) {
