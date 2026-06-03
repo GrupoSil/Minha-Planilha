@@ -23,6 +23,7 @@ import { toast } from "sonner";
 import {
   EXPENSE_CATEGORIES,
   INCOME_CATEGORIES,
+  type ExpenseKind,
   type ExpenseStatus,
   type Transaction,
   type TransactionType,
@@ -36,10 +37,15 @@ const schema = z
     category: z.string().min(1, "Selecione uma categoria"),
     date: z.string().min(1, "Data obrigatória"),
     status: z.enum(["paid", "scheduled"]).optional(),
+    kind: z.enum(["direta", "indireta"]).optional(),
   })
   .refine((d) => d.type !== "expense" || !!d.status, {
     message: "Selecione o status da despesa",
     path: ["status"],
+  })
+  .refine((d) => d.type !== "expense" || !!d.kind, {
+    message: "Selecione se a despesa é direta ou indireta",
+    path: ["kind"],
   });
 
 interface Props {
