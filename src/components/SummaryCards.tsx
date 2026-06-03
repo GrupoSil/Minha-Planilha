@@ -4,12 +4,13 @@ import { ArrowDownCircle, ArrowUpCircle } from "lucide-react";
 
 interface Props {
   income: number;
-  expense: number;
+  directExpense: number;
+  indirectExpense: number;
 }
 
-export function SummaryCards({ income, expense }: Props) {
+export function SummaryCards({ income, directExpense, indirectExpense }: Props) {
   return (
-    <div className="grid gap-3 sm:grid-cols-2">
+    <div className="grid gap-3 sm:grid-cols-3">
       <Card>
         <CardContent className="flex items-center gap-3 p-4">
           <div className="rounded-full bg-income/10 p-2">
@@ -27,8 +28,19 @@ export function SummaryCards({ income, expense }: Props) {
             <ArrowDownCircle className="h-5 w-5 text-expense" />
           </div>
           <div>
-            <p className="text-xs text-muted-foreground">Despesas</p>
-            <p className="text-lg font-semibold text-expense">{brl(expense)}</p>
+            <p className="text-xs text-muted-foreground">Despesas Diretas</p>
+            <p className="text-lg font-semibold text-expense">{brl(directExpense)}</p>
+          </div>
+        </CardContent>
+      </Card>
+      <Card>
+        <CardContent className="flex items-center gap-3 p-4">
+          <div className="rounded-full bg-expense/10 p-2">
+            <ArrowDownCircle className="h-5 w-5 text-expense" />
+          </div>
+          <div>
+            <p className="text-xs text-muted-foreground">Despesas Indiretas</p>
+            <p className="text-lg font-semibold text-expense">{brl(indirectExpense)}</p>
           </div>
         </CardContent>
       </Card>
