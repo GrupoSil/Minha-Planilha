@@ -6,10 +6,12 @@ import { Toaster } from "@/components/ui/sonner";
 import {
   ArrowDownCircle,
   ArrowUpCircle,
+  CalendarClock,
   LogOut,
   UtensilsCrossed,
   Wallet,
 } from "lucide-react";
+
 import {
   useMealCardTransactions,
   type MealCardTransaction,
@@ -82,6 +84,11 @@ function Dashboard({ transactions, add, remove, update, userEmail }: DashboardPr
   const [editing, setEditing] = useState<MealCardTransaction | null>(null);
   const [formOpen, setFormOpen] = useState(false);
 
+  const monthStart = useMemo(
+    () => new Date(year, month, 1).toISOString().slice(0, 10),
+    [year, month],
+  );
+
   const monthTx = useMemo(
     () =>
       transactions.filter((t) => {
@@ -91,6 +98,15 @@ function Dashboard({ transactions, add, remove, update, userEmail }: DashboardPr
     [transactions, year, month],
   );
 
+  const previousBalance = useMemo(
+    () =>
+      transactions
+        .filter((t) => t.date < monthStart)
+        .reduce((s, t) => s + (t.type === "income" ? t.amount : -t.amount), 0),
+    [transactions, monthStart],
+  );
+
+
   const incomes = monthTx
     .filter((t) => t.type === "income")
     .sort((a, b) => a.date.localeCompare(b.date));
@@ -99,7 +115,8 @@ function Dashboard({ transactions, add, remove, update, userEmail }: DashboardPr
     .sort((a, b) => a.date.localeCompare(b.date));
   const totalIncome = incomes.reduce((s, t) => s + t.amount, 0);
   const totalExpense = expenses.reduce((s, t) => s + t.amount, 0);
-  const balance = totalIncome - totalExpense;
+  const balance = previousBalance + totalIncome - totalExpense;
+
 
   return (
     <div className="min-h-screen bg-background">
@@ -171,7 +188,25 @@ function Dashboard({ transactions, add, remove, update, userEmail }: DashboardPr
           }}
         />
 
-        <div className="grid gap-3 sm:grid-cols-3">
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          <Card>
+            <CardContent className="flex items-center gap-3 p-4">
+              <div className="rounded-full bg-primary/10 p-2">
+                <CalendarClock className="h-5 w-5 text-primary" />
+              </div>
+              <div>
+                <p className="text-xs text-muted-foreground">Saldo Anterior</p>
+                <p
+                  className={`text-lg font-semibold ${
+                    previousBalance >= 0 ? "text-income" : "text-expense"
+                  }`}
+                >
+                  {brl(previousBalance)}
+                </p>
+              </div>
+            </CardContent>
+          </Card>
+
           <Card>
             <CardContent className="flex items-center gap-3 p-4">
               <div className="rounded-full bg-income/10 p-2">
@@ -208,6 +243,8 @@ function Dashboard({ transactions, add, remove, update, userEmail }: DashboardPr
                 >
                   {brl(balance)}
                 </p>
+                <p className="text-[11px] text-muted-foreground">Inclui saldo anterior</p>
+
               </div>
             </CardContent>
           </Card>
