@@ -113,7 +113,8 @@ function Dashboard({ transactions, add, remove, update, userEmail }: DashboardPr
     .sort((a, b) => a.date.localeCompare(b.date));
   const totalIncome = incomes.reduce((s, t) => s + t.amount, 0);
   const totalExpense = expenses.reduce((s, t) => s + t.amount, 0);
-  const balance = totalIncome - totalExpense;
+  const balance = previousBalance + totalIncome - totalExpense;
+
 
   return (
     <div className="min-h-screen bg-background">
