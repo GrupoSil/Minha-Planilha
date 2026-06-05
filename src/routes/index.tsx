@@ -170,7 +170,7 @@ function Dashboard({ transactions, add, remove, update, updateStatus, userEmail 
             className="inline-flex items-center gap-1 rounded-md bg-primary/10 px-3 py-1.5 text-xs font-medium text-primary"
           >
             <Wallet className="h-3.5 w-3.5" />
-            Painel Principal
+            Minha conta
           </Link>
           <Link
             to="/cartao-alimentacao"
