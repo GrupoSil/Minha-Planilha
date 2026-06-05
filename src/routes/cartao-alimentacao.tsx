@@ -243,6 +243,8 @@ function Dashboard({ transactions, add, remove, update, userEmail }: DashboardPr
                 >
                   {brl(balance)}
                 </p>
+                <p className="text-[11px] text-muted-foreground">Inclui saldo anterior</p>
+
               </div>
             </CardContent>
           </Card>
