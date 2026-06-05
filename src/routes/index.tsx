@@ -1,8 +1,8 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Toaster } from "@/components/ui/sonner";
-import { Download, LogOut, Wallet } from "lucide-react";
+import { Download, LogOut, UtensilsCrossed, Wallet } from "lucide-react";
 import { useTransactions, type Transaction } from "@/hooks/use-transactions";
 import { useAuth } from "@/hooks/use-auth";
 import { supabase } from "@/integrations/supabase/client";
