@@ -53,7 +53,7 @@ export function TransactionList({
                 <div className="min-w-0 flex-1 basis-full sm:basis-0">
                   <p className="truncate text-sm font-medium">{t.description}</p>
                   <p className="truncate text-xs text-muted-foreground">
-                    {t.category} • {formatDate(t.date)}
+                    {t.category ? `${t.category} • ` : ""}{formatDate(t.date)}
                   </p>
                 </div>
                 {!isIncome && onToggleStatus && (
