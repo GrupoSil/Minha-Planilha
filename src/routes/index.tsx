@@ -253,7 +253,7 @@ function Dashboard({ transactions, add, remove, update, updateStatus, userEmail 
           </div>
         </div>
 
-        <BalanceCards current={currentBalance} future={futureBalance} />
+        <BalanceCards previous={previousBalance} current={currentBalance} future={futureBalance} />
 
         <p className="text-center text-xs text-muted-foreground">
           {monthTx.length} lançamento{monthTx.length === 1 ? "" : "s"} em{" "}
