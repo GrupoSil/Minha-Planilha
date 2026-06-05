@@ -82,6 +82,11 @@ function Dashboard({ transactions, add, remove, update, userEmail }: DashboardPr
   const [editing, setEditing] = useState<MealCardTransaction | null>(null);
   const [formOpen, setFormOpen] = useState(false);
 
+  const monthStart = useMemo(
+    () => new Date(year, month, 1).toISOString().slice(0, 10),
+    [year, month],
+  );
+
   const monthTx = useMemo(
     () =>
       transactions.filter((t) => {
@@ -90,6 +95,15 @@ function Dashboard({ transactions, add, remove, update, userEmail }: DashboardPr
       }),
     [transactions, year, month],
   );
+
+  const previousBalance = useMemo(
+    () =>
+      transactions
+        .filter((t) => t.date < monthStart)
+        .reduce((s, t) => s + (t.type === "income" ? t.amount : -t.amount), 0),
+    [transactions, monthStart],
+  );
+
 
   const incomes = monthTx
     .filter((t) => t.type === "income")
