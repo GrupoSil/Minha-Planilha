@@ -6,10 +6,12 @@ import { Toaster } from "@/components/ui/sonner";
 import {
   ArrowDownCircle,
   ArrowUpCircle,
+  CalendarClock,
   LogOut,
   UtensilsCrossed,
   Wallet,
 } from "lucide-react";
+
 import {
   useMealCardTransactions,
   type MealCardTransaction,
