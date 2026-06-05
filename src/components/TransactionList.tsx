@@ -4,14 +4,24 @@ import { Pencil, Trash2, TrendingDown, TrendingUp } from "lucide-react";
 import { brl, formatDate } from "@/lib/format";
 import type { ExpenseStatus, Transaction } from "@/hooks/use-transactions";
 
+export interface TransactionListItem {
+  id: string;
+  type: "income" | "expense";
+  description: string;
+  amount: number;
+  date: string;
+  category?: string;
+  status?: ExpenseStatus;
+}
+
 interface Props {
   title: string;
   variant: "income" | "expense";
-  items: Transaction[];
+  items: TransactionListItem[];
   total: number;
   onRemove: (id: string) => void;
   onToggleStatus?: (id: string, status: ExpenseStatus) => void;
-  onEdit?: (t: Transaction) => void;
+  onEdit?: (t: TransactionListItem) => void;
 }
 
 export function TransactionList({
