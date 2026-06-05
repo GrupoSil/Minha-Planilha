@@ -1,8 +1,8 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Toaster } from "@/components/ui/sonner";
-import { Download, LogOut, Wallet } from "lucide-react";
+import { Download, LogOut, UtensilsCrossed, Wallet } from "lucide-react";
 import { useTransactions, type Transaction } from "@/hooks/use-transactions";
 import { useAuth } from "@/hooks/use-auth";
 import { supabase } from "@/integrations/supabase/client";
@@ -163,6 +163,22 @@ function Dashboard({ transactions, add, remove, update, updateStatus, userEmail 
               <LogOut className="h-4 w-4" />
             </Button>
           </div>
+        </div>
+        <div className="mx-auto flex max-w-6xl gap-1 px-3 pb-2 sm:px-4">
+          <Link
+            to="/"
+            className="inline-flex items-center gap-1 rounded-md bg-primary/10 px-3 py-1.5 text-xs font-medium text-primary"
+          >
+            <Wallet className="h-3.5 w-3.5" />
+            Painel Principal
+          </Link>
+          <Link
+            to="/cartao-alimentacao"
+            className="inline-flex items-center gap-1 rounded-md px-3 py-1.5 text-xs font-medium text-muted-foreground hover:bg-muted"
+          >
+            <UtensilsCrossed className="h-3.5 w-3.5" />
+            Cartão Alimentação
+          </Link>
         </div>
       </header>
 

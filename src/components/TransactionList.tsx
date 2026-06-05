@@ -2,19 +2,29 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Pencil, Trash2, TrendingDown, TrendingUp } from "lucide-react";
 import { brl, formatDate } from "@/lib/format";
-import type { ExpenseStatus, Transaction } from "@/hooks/use-transactions";
+import type { ExpenseStatus } from "@/hooks/use-transactions";
 
-interface Props {
+export interface TransactionListItem {
+  id: string;
+  type: "income" | "expense";
+  description: string;
+  amount: number;
+  date: string;
+  category?: string;
+  status?: ExpenseStatus;
+}
+
+interface Props<T extends TransactionListItem> {
   title: string;
   variant: "income" | "expense";
-  items: Transaction[];
+  items: T[];
   total: number;
   onRemove: (id: string) => void;
   onToggleStatus?: (id: string, status: ExpenseStatus) => void;
-  onEdit?: (t: Transaction) => void;
+  onEdit?: (t: T) => void;
 }
 
-export function TransactionList({
+export function TransactionList<T extends TransactionListItem>({
   title,
   variant,
   items,
@@ -22,7 +32,7 @@ export function TransactionList({
   onRemove,
   onToggleStatus,
   onEdit,
-}: Props) {
+}: Props<T>) {
   const isIncome = variant === "income";
   const accentClass = isIncome ? "text-income" : "text-expense";
   const borderClass = isIncome ? "border-l-income" : "border-l-expense";
@@ -53,7 +63,7 @@ export function TransactionList({
                 <div className="min-w-0 flex-1 basis-full sm:basis-0">
                   <p className="truncate text-sm font-medium">{t.description}</p>
                   <p className="truncate text-xs text-muted-foreground">
-                    {t.category} • {formatDate(t.date)}
+                    {t.category ? `${t.category} • ` : ""}{formatDate(t.date)}
                   </p>
                 </div>
                 {!isIncome && onToggleStatus && (
