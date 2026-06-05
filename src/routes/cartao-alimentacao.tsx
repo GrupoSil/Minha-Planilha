@@ -149,7 +149,7 @@ function Dashboard({ transactions, add, remove, update, userEmail }: DashboardPr
             className="inline-flex items-center gap-1 rounded-md px-3 py-1.5 text-xs font-medium text-muted-foreground hover:bg-muted"
           >
             <Wallet className="h-3.5 w-3.5" />
-            Painel Principal
+            Minha conta
           </Link>
           <Link
             to="/cartao-alimentacao"
