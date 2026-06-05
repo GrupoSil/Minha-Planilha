@@ -2,7 +2,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Pencil, Trash2, TrendingDown, TrendingUp } from "lucide-react";
 import { brl, formatDate } from "@/lib/format";
-import type { ExpenseStatus, Transaction } from "@/hooks/use-transactions";
+import type { ExpenseStatus } from "@/hooks/use-transactions";
 
 export interface TransactionListItem {
   id: string;
@@ -14,17 +14,17 @@ export interface TransactionListItem {
   status?: ExpenseStatus;
 }
 
-interface Props {
+interface Props<T extends TransactionListItem> {
   title: string;
   variant: "income" | "expense";
-  items: TransactionListItem[];
+  items: T[];
   total: number;
   onRemove: (id: string) => void;
   onToggleStatus?: (id: string, status: ExpenseStatus) => void;
-  onEdit?: (t: TransactionListItem) => void;
+  onEdit?: (t: T) => void;
 }
 
-export function TransactionList({
+export function TransactionList<T extends TransactionListItem>({
   title,
   variant,
   items,
@@ -32,7 +32,7 @@ export function TransactionList({
   onRemove,
   onToggleStatus,
   onEdit,
-}: Props) {
+}: Props<T>) {
   const isIncome = variant === "income";
   const accentClass = isIncome ? "text-income" : "text-expense";
   const borderClass = isIncome ? "border-l-income" : "border-l-expense";
