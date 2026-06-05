@@ -9,8 +9,14 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
+import { Route as CartaoAlimentacaoRouteImport } from './routes/cartao-alimentacao'
 import { Route as IndexRouteImport } from './routes/index'
 
+const CartaoAlimentacaoRoute = CartaoAlimentacaoRouteImport.update({
+  id: '/cartao-alimentacao',
+  path: '/cartao-alimentacao',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
@@ -19,28 +25,39 @@ const IndexRoute = IndexRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/cartao-alimentacao': typeof CartaoAlimentacaoRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/cartao-alimentacao': typeof CartaoAlimentacaoRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/cartao-alimentacao': typeof CartaoAlimentacaoRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths: '/' | '/cartao-alimentacao'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to: '/' | '/cartao-alimentacao'
+  id: '__root__' | '/' | '/cartao-alimentacao'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  CartaoAlimentacaoRoute: typeof CartaoAlimentacaoRoute
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
+    '/cartao-alimentacao': {
+      id: '/cartao-alimentacao'
+      path: '/cartao-alimentacao'
+      fullPath: '/cartao-alimentacao'
+      preLoaderRoute: typeof CartaoAlimentacaoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/': {
       id: '/'
       path: '/'
@@ -53,7 +70,18 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  CartaoAlimentacaoRoute: CartaoAlimentacaoRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
+
+import type { getRouter } from './router.tsx'
+import type { startInstance } from './start.ts'
+declare module '@tanstack/react-start' {
+  interface Register {
+    ssr: true
+    router: Awaited<ReturnType<typeof getRouter>>
+    config: Awaited<ReturnType<typeof startInstance.getOptions>>
+  }
+}
