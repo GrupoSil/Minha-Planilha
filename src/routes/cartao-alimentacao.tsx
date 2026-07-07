@@ -188,25 +188,7 @@ function Dashboard({ transactions, add, remove, update, userEmail }: DashboardPr
           }}
         />
 
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          <Card>
-            <CardContent className="flex items-center gap-3 p-4">
-              <div className="rounded-full bg-primary/10 p-2">
-                <CalendarClock className="h-5 w-5 text-primary" />
-              </div>
-              <div>
-                <p className="text-xs text-muted-foreground">Saldo Anterior</p>
-                <p
-                  className={`text-lg font-semibold ${
-                    previousBalance >= 0 ? "text-income" : "text-expense"
-                  }`}
-                >
-                  {brl(previousBalance)}
-                </p>
-              </div>
-            </CardContent>
-          </Card>
-
+        <div className="grid gap-3 sm:grid-cols-2">
           <Card>
             <CardContent className="flex items-center gap-3 p-4">
               <div className="rounded-full bg-income/10 p-2">
@@ -229,6 +211,26 @@ function Dashboard({ transactions, add, remove, update, userEmail }: DashboardPr
               </div>
             </CardContent>
           </Card>
+        </div>
+
+        <div className="grid gap-3 sm:grid-cols-2">
+          <Card>
+            <CardContent className="flex items-center gap-3 p-4">
+              <div className="rounded-full bg-primary/10 p-2">
+                <CalendarClock className="h-5 w-5 text-primary" />
+              </div>
+              <div>
+                <p className="text-xs text-muted-foreground">Saldo Anterior</p>
+                <p
+                  className={`text-lg font-semibold ${
+                    previousBalance >= 0 ? "text-income" : "text-expense"
+                  }`}
+                >
+                  {brl(previousBalance)}
+                </p>
+              </div>
+            </CardContent>
+          </Card>
           <Card>
             <CardContent className="flex items-center gap-3 p-4">
               <div className="rounded-full bg-primary/10 p-2">
@@ -244,7 +246,6 @@ function Dashboard({ transactions, add, remove, update, userEmail }: DashboardPr
                   {brl(balance)}
                 </p>
                 <p className="text-[11px] text-muted-foreground">Inclui saldo anterior</p>
-
               </div>
             </CardContent>
           </Card>
