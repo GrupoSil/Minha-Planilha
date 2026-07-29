@@ -1,6 +1,6 @@
 import { Card, CardContent } from "@/components/ui/card";
 import { brl } from "@/lib/format";
-import { ArrowDownCircle, ArrowUpCircle } from "lucide-react";
+import { ArrowDownCircle, ArrowUpCircle, Sigma } from "lucide-react";
 
 interface Props {
   income: number;
