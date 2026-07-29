@@ -10,7 +10,7 @@ interface Props {
 
 export function SummaryCards({ income, directExpense, indirectExpense }: Props) {
   return (
-    <div className="grid gap-3 sm:grid-cols-3">
+    <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
       <Card>
         <CardContent className="flex items-center gap-3 p-4">
           <div className="rounded-full bg-income/10 p-2">
