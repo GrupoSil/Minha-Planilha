@@ -44,6 +44,19 @@ export function SummaryCards({ income, directExpense, indirectExpense }: Props) 
           </div>
         </CardContent>
       </Card>
+      <Card className="border-expense/40">
+        <CardContent className="flex items-center gap-3 p-4">
+          <div className="rounded-full bg-expense/10 p-2">
+            <Sigma className="h-5 w-5 text-expense" />
+          </div>
+          <div>
+            <p className="text-xs text-muted-foreground">Total de Despesas</p>
+            <p className="text-lg font-semibold text-expense">
+              {brl(directExpense + indirectExpense)}
+            </p>
+          </div>
+        </CardContent>
+      </Card>
     </div>
   );
 }
