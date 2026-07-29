@@ -269,14 +269,14 @@ export function TransactionForm({
                   variant={kind === "direta" ? "default" : "outline"}
                   onClick={() => setKind("direta")}
                 >
-                  Direta
+                  Fixa
                 </Button>
                 <Button
                   type="button"
                   variant={kind === "indireta" ? "default" : "outline"}
                   onClick={() => setKind("indireta")}
                 >
-                  Indireta
+                  Variável
                 </Button>
               </div>
             </div>
