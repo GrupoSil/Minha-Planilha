@@ -44,7 +44,7 @@ const schema = z
     path: ["status"],
   })
   .refine((d) => d.type !== "expense" || !!d.kind, {
-    message: "Selecione se a despesa é direta ou indireta",
+    message: "Selecione se a despesa é fixa ou variável",
     path: ["kind"],
   });
 

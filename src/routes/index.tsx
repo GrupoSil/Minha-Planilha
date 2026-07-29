@@ -235,7 +235,7 @@ function Dashboard({ transactions, add, remove, update, updateStatus, userEmail 
           />
           <div className="space-y-4">
             <TransactionList
-              title="Despesas Diretas"
+              title="Despesas Fixas"
               variant="expense"
               items={directExpenses}
               total={totalDirectExpense}
@@ -244,7 +244,7 @@ function Dashboard({ transactions, add, remove, update, updateStatus, userEmail 
               onEdit={setEditingTransaction}
             />
             <TransactionList
-              title="Despesas Indiretas"
+              title="Despesas Variáveis"
               variant="expense"
               items={indirectExpenses}
               total={totalIndirectExpense}

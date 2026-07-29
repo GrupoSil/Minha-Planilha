@@ -28,7 +28,7 @@ export function SummaryCards({ income, directExpense, indirectExpense }: Props) 
             <ArrowDownCircle className="h-5 w-5 text-expense" />
           </div>
           <div>
-            <p className="text-xs text-muted-foreground">Despesas Diretas</p>
+            <p className="text-xs text-muted-foreground">Despesas Fixas</p>
             <p className="text-lg font-semibold text-expense">{brl(directExpense)}</p>
           </div>
         </CardContent>
@@ -39,7 +39,7 @@ export function SummaryCards({ income, directExpense, indirectExpense }: Props) 
             <ArrowDownCircle className="h-5 w-5 text-expense" />
           </div>
           <div>
-            <p className="text-xs text-muted-foreground">Despesas Indiretas</p>
+            <p className="text-xs text-muted-foreground">Despesas Variáveis</p>
             <p className="text-lg font-semibold text-expense">{brl(indirectExpense)}</p>
           </div>
         </CardContent>
