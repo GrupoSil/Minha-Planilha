@@ -118,6 +118,12 @@ function Dashboard({ transactions, add, remove, update, userEmail }: DashboardPr
   const totalExpense = expenses.reduce((s, t) => s + t.amount, 0);
   const balance = previousBalance + totalIncome - totalExpense;
 
+  const totalIncomeAll = transactions
+    .filter((t) => t.type === "income")
+    .reduce((s, t) => s + t.amount, 0);
+  const totalExpenseAll = transactions
+    .filter((t) => t.type === "expense")
+    .reduce((s, t) => s + t.amount, 0);
 
   return (
     <div className="min-h-screen bg-background">
