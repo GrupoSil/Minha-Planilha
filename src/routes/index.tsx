@@ -13,6 +13,7 @@ import { MonthFilter } from "@/components/MonthFilter";
 import { TransactionForm } from "@/components/TransactionForm";
 import { TransactionList } from "@/components/TransactionList";
 import { ThemeToggle } from "@/components/ThemeToggle";
+import { TotalSummary } from "@/components/TotalSummary";
 import { brl, monthLabel } from "@/lib/format";
 
 export const Route = createFileRoute("/")({
@@ -120,6 +121,12 @@ function Dashboard({ transactions, add, remove, update, updateStatus, userEmail 
   const currentBalance = previousBalance + monthPaidNet;
   const futureBalance = previousBalance + monthFullNet;
 
+  const totalIncomeAll = transactions
+    .filter((t) => t.type === "income")
+    .reduce((s, t) => s + t.amount, 0);
+  const totalExpenseAll = transactions
+    .filter((t) => t.type === "expense")
+    .reduce((s, t) => s + t.amount, 0);
 
   function exportCsv() {
     const header = ["Data", "Tipo", "Descrição", "Categoria", "Status", "Valor"];
@@ -259,6 +266,9 @@ function Dashboard({ transactions, add, remove, update, updateStatus, userEmail 
           {monthTx.length} lançamento{monthTx.length === 1 ? "" : "s"} em{" "}
           <span className="capitalize">{monthLabel(year, month)}</span>
         </p>
+
+        <TotalSummary income={totalIncomeAll} expense={totalExpenseAll} />
+
         <p className="text-center text-[10px] text-muted-foreground/60">
           App criado por Aurélio Fernando
         </p>

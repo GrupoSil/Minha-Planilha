@@ -23,6 +23,7 @@ import { MonthFilter } from "@/components/MonthFilter";
 import { MealCardTransactionForm } from "@/components/MealCardTransactionForm";
 import { TransactionList } from "@/components/TransactionList";
 import { ThemeToggle } from "@/components/ThemeToggle";
+import { TotalSummary } from "@/components/TotalSummary";
 import { brl, monthLabel } from "@/lib/format";
 
 export const Route = createFileRoute("/cartao-alimentacao")({
@@ -117,6 +118,12 @@ function Dashboard({ transactions, add, remove, update, userEmail }: DashboardPr
   const totalExpense = expenses.reduce((s, t) => s + t.amount, 0);
   const balance = previousBalance + totalIncome - totalExpense;
 
+  const totalIncomeAll = transactions
+    .filter((t) => t.type === "income")
+    .reduce((s, t) => s + t.amount, 0);
+  const totalExpenseAll = transactions
+    .filter((t) => t.type === "expense")
+    .reduce((s, t) => s + t.amount, 0);
 
   return (
     <div className="min-h-screen bg-background">
@@ -274,6 +281,9 @@ function Dashboard({ transactions, add, remove, update, userEmail }: DashboardPr
           {monthTx.length} lançamento{monthTx.length === 1 ? "" : "s"} em{" "}
           <span className="capitalize">{monthLabel(year, month)}</span>
         </p>
+
+        <TotalSummary income={totalIncomeAll} expense={totalExpenseAll} />
+
         <p className="text-center text-[10px] text-muted-foreground/60">
           App criado por Aurélio Fernando
         </p>
