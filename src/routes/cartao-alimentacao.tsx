@@ -281,6 +281,9 @@ function Dashboard({ transactions, add, remove, update, userEmail }: DashboardPr
           {monthTx.length} lançamento{monthTx.length === 1 ? "" : "s"} em{" "}
           <span className="capitalize">{monthLabel(year, month)}</span>
         </p>
+
+        <TotalSummary income={totalIncomeAll} expense={totalExpenseAll} />
+
         <p className="text-center text-[10px] text-muted-foreground/60">
           App criado por Aurélio Fernando
         </p>
