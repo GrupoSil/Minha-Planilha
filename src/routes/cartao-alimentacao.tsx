@@ -23,6 +23,7 @@ import { MonthFilter } from "@/components/MonthFilter";
 import { MealCardTransactionForm } from "@/components/MealCardTransactionForm";
 import { TransactionList } from "@/components/TransactionList";
 import { ThemeToggle } from "@/components/ThemeToggle";
+import { TotalSummary } from "@/components/TotalSummary";
 import { brl, monthLabel } from "@/lib/format";
 
 export const Route = createFileRoute("/cartao-alimentacao")({

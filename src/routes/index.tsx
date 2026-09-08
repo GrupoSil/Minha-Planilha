@@ -121,6 +121,12 @@ function Dashboard({ transactions, add, remove, update, updateStatus, userEmail 
   const currentBalance = previousBalance + monthPaidNet;
   const futureBalance = previousBalance + monthFullNet;
 
+  const totalIncomeAll = transactions
+    .filter((t) => t.type === "income")
+    .reduce((s, t) => s + t.amount, 0);
+  const totalExpenseAll = transactions
+    .filter((t) => t.type === "expense")
+    .reduce((s, t) => s + t.amount, 0);
 
   function exportCsv() {
     const header = ["Data", "Tipo", "Descrição", "Categoria", "Status", "Valor"];
