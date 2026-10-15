@@ -9,17 +9,17 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as CartaoAlimentacaoRouteImport } from './routes/cartao-alimentacao'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as CartaoAlimentacaoRouteImport } from './routes/cartao-alimentacao'
 
-const CartaoAlimentacaoRoute = CartaoAlimentacaoRouteImport.update({
-  id: '/cartao-alimentacao',
-  path: '/cartao-alimentacao',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CartaoAlimentacaoRoute = CartaoAlimentacaoRouteImport.update({
+  id: '/cartao-alimentacao',
+  path: '/cartao-alimentacao',
   getParentRoute: () => rootRouteImport,
 } as any)
 
@@ -51,18 +51,18 @@ export interface RootRouteChildren {
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/cartao-alimentacao': {
-      id: '/cartao-alimentacao'
-      path: '/cartao-alimentacao'
-      fullPath: '/cartao-alimentacao'
-      preLoaderRoute: typeof CartaoAlimentacaoRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/': {
       id: '/'
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/cartao-alimentacao': {
+      id: '/cartao-alimentacao'
+      path: '/cartao-alimentacao'
+      fullPath: '/cartao-alimentacao'
+      preLoaderRoute: typeof CartaoAlimentacaoRouteImport
       parentRoute: typeof rootRouteImport
     }
   }
