@@ -6,6 +6,7 @@ import {
   useRouter,
   HeadContent,
   Scripts,
+  type ErrorComponentProps,
 } from "@tanstack/react-router";
 import { useEffect, type ReactNode } from "react";
 
@@ -34,7 +35,8 @@ function NotFoundComponent() {
   );
 }
 
-function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
+function ErrorComponent({ error, reset }: ErrorComponentProps) {
+  const err = error as Error | undefined;
   console.error(error);
   const router = useRouter();
   useEffect(() => {
@@ -51,9 +53,9 @@ function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
           Veja a mensagem abaixo, tire um print e me envie para eu corrigir.
         </p>
         <pre className="mt-4 max-h-60 overflow-auto whitespace-pre-wrap break-words rounded-md bg-muted p-3 text-left text-[11px] text-foreground">
-          {error?.name ? `${error.name}: ` : ""}
-          {error?.message ?? String(error)}
-          {error?.stack ? `\n\n${error.stack}` : ""}
+          {err?.name ? `${err.name}: ` : ""}
+          {err?.message ?? String(error)}
+          {err?.stack ? `\n\n${err.stack}` : ""}
         </pre>
         <div className="mt-6 flex flex-wrap justify-center gap-2">
           <button
