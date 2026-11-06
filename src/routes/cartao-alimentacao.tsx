@@ -23,6 +23,7 @@ import { MonthFilter } from "@/components/MonthFilter";
 import { MealCardTransactionForm } from "@/components/MealCardTransactionForm";
 import { TransactionList } from "@/components/TransactionList";
 import { ThemeToggle } from "@/components/ThemeToggle";
+import { NotificationToggle } from "@/components/NotificationToggle";
 import { TotalSummary } from "@/components/TotalSummary";
 import { brl, monthLabel } from "@/lib/format";
 
@@ -142,6 +143,7 @@ function Dashboard({ transactions, add, remove, update, userEmail }: DashboardPr
             </div>
           </div>
           <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
+            <NotificationToggle />
             <ThemeToggle />
             <MealCardTransactionForm
               onAdd={add}
