@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as CartaoAlimentacaoRouteImport } from './routes/cartao-alimentacao'
+import { Route as ApiPublicHooksDueRemindersRouteImport } from './routes/api/public/hooks/due-reminders'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -22,31 +23,42 @@ const CartaoAlimentacaoRoute = CartaoAlimentacaoRouteImport.update({
   path: '/cartao-alimentacao',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicHooksDueRemindersRoute =
+  ApiPublicHooksDueRemindersRouteImport.update({
+    id: '/api/public/hooks/due-reminders',
+    path: '/api/public/hooks/due-reminders',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/cartao-alimentacao': typeof CartaoAlimentacaoRoute
+  '/api/public/hooks/due-reminders': typeof ApiPublicHooksDueRemindersRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/cartao-alimentacao': typeof CartaoAlimentacaoRoute
+  '/api/public/hooks/due-reminders': typeof ApiPublicHooksDueRemindersRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/cartao-alimentacao': typeof CartaoAlimentacaoRoute
+  '/api/public/hooks/due-reminders': typeof ApiPublicHooksDueRemindersRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/cartao-alimentacao'
+  fullPaths: '/' | '/cartao-alimentacao' | '/api/public/hooks/due-reminders'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/cartao-alimentacao'
-  id: '__root__' | '/' | '/cartao-alimentacao'
+  to: '/' | '/cartao-alimentacao' | '/api/public/hooks/due-reminders'
+  id:
+    '__root__' | '/' | '/cartao-alimentacao' | '/api/public/hooks/due-reminders'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   CartaoAlimentacaoRoute: typeof CartaoAlimentacaoRoute
+  ApiPublicHooksDueRemindersRoute: typeof ApiPublicHooksDueRemindersRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -65,12 +77,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CartaoAlimentacaoRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/hooks/due-reminders': {
+      id: '/api/public/hooks/due-reminders'
+      path: '/api/public/hooks/due-reminders'
+      fullPath: '/api/public/hooks/due-reminders'
+      preLoaderRoute: typeof ApiPublicHooksDueRemindersRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   CartaoAlimentacaoRoute: CartaoAlimentacaoRoute,
+  ApiPublicHooksDueRemindersRoute: ApiPublicHooksDueRemindersRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
