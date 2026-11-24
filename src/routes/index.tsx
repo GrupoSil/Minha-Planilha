@@ -19,6 +19,7 @@ import { TransactionList } from "@/components/TransactionList";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { NotificationToggle } from "@/components/NotificationToggle";
 import { TotalSummary } from "@/components/TotalSummary";
+import { FinancialInsights } from "@/components/FinancialInsights";
 import { brl, monthLabel } from "@/lib/format";
 
 export const Route = createFileRoute("/")({
@@ -314,6 +315,8 @@ function Dashboard({ transactions, add, remove, update, updateStatus, userEmail,
         </p>
 
         <TotalSummary income={totalIncomeAll} expense={totalExpenseAll} />
+
+        <FinancialInsights transactions={transactions} year={year} month={month} />
 
         <p className="text-center text-[10px] text-muted-foreground/60">
           App criado por Aurélio Fernando

@@ -1,3 +1,11 @@
+# Gráfico e assistente financeira
+
+- [x] Mostrar despesas de Minha conta por categoria no mês selecionado.
+- [x] Analisar sob demanda, comparar com o mês anterior e sugerir economias em linguagem simples.
+- [x] Testar cálculos, análise autenticada e telas de celular e computador.
+
+Verificação: 18 testes passaram; análise real na conta conectada retornou dicas e comparações. Nenhuma chamada de IA antes do clique ou ao trocar o mês. Gráfico, seleção de categorias, modo escuro e telas de 390 e 932 pixels verificados sem rolagem horizontal; navegação para Cartão Alimentação preservada.
+
 # Importação de comprovantes PIX
 
 - [x] Ler imagens e PDFs de comprovantes com acesso restrito à conta conectada.
