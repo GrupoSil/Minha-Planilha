@@ -86,6 +86,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "viewport", content: "width=device-width, initial-scale=1" },
       { name: "google", content: "notranslate" },
       { httpEquiv: "Content-Language", content: "pt-BR" },
+      { name: "theme-color", content: "#168553" },
       { title: "Minha Planilha Financeira" },
       { name: "description", content: "App para lançamentos de Receitas e Despesas" },
       { name: "author", content: "Lovable" },
@@ -98,6 +99,9 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "twitter:description", content: "App para lançamentos de Receitas e Despesas" },
     ],
     links: [
+      { rel: "manifest", href: "/manifest.webmanifest" },
+      { rel: "apple-touch-icon", href: "/icons/app-192.png" },
+      { rel: "icon", type: "image/png", href: "/icons/app-192.png" },
       {
         rel: "stylesheet",
         href: appCss,

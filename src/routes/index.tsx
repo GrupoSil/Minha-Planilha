@@ -1,5 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { toast } from "sonner";
+import { SHARED_RECEIPT_ELEMENT, sharedReceiptSchema } from "@/lib/shared-receipt";
 import { Button } from "@/components/ui/button";
 import { Toaster } from "@/components/ui/sonner";
 import { Download, LogOut, UtensilsCrossed, Wallet } from "lucide-react";
@@ -42,7 +44,29 @@ export const Route = createFileRoute("/")({
 });
 
 function Home() {
+  const [sharedFile, setSharedFile] = useState<File | null>(null);
+  const [sharedError, setSharedError] = useState<string | null>(null);
+  useEffect(() => {
+    const element = document.getElementById(SHARED_RECEIPT_ELEMENT);
+    if (!element) return;
+    const raw = element.textContent;
+    element.remove();
+    try {
+      const payload = sharedReceiptSchema.parse(JSON.parse(raw ?? "{}"));
+      if ("error" in payload) { setSharedError(payload.error); return; }
+      const binary = atob(payload.base64);
+      const bytes = Uint8Array.from(binary, (character) => character.charCodeAt(0));
+      setSharedFile(new File([bytes], "comprovante", { type: payload.type }));
+    } catch {
+      setSharedError("Não foi possível receber o comprovante. Compartilhe novamente.");
+    }
+  }, []);
   const { user, loading: authLoading } = useAuth();
+  useEffect(() => {
+    if (authLoading || !sharedError) return;
+    toast.error(sharedError);
+    setSharedError(null);
+  }, [authLoading, sharedError]);
   const { transactions, add, remove, update, updateStatus } = useTransactions();
 
   if (authLoading) {
@@ -60,7 +84,7 @@ function Home() {
       </>
     );
   }
-  return <Dashboard transactions={transactions} add={add} remove={remove} update={update} updateStatus={updateStatus} userEmail={user.email ?? ""} />;
+  return <Dashboard transactions={transactions} add={add} remove={remove} update={update} updateStatus={updateStatus} userEmail={user.email ?? ""} sharedFile={sharedFile} onSharedConsumed={() => setSharedFile(null)} />;
 }
 
 interface DashboardProps {
@@ -70,9 +94,11 @@ interface DashboardProps {
   update: ReturnType<typeof useTransactions>["update"];
   updateStatus: ReturnType<typeof useTransactions>["updateStatus"];
   userEmail: string;
+  sharedFile: File | null;
+  onSharedConsumed: () => void;
 }
 
-function Dashboard({ transactions, add, remove, update, updateStatus, userEmail }: DashboardProps) {
+function Dashboard({ transactions, add, remove, update, updateStatus, userEmail, sharedFile, onSharedConsumed }: DashboardProps) {
   const today = new Date();
   const [year, setYear] = useState(today.getFullYear());
   const [month, setMonth] = useState(today.getMonth());
@@ -225,7 +251,7 @@ function Dashboard({ transactions, add, remove, update, updateStatus, userEmail 
             }}
           />
           <div className="flex flex-wrap items-center gap-2">
-          <ReceiptImport onRead={(draft) => {
+          <ReceiptImport sharedFile={sharedFile} onSharedConsumed={onSharedConsumed} onRead={(draft) => {
             setEditingTransaction(null);
             setReceiptDraft(draft);
             setFormOpen(true);

@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as CartaoAlimentacaoRouteImport } from './routes/cartao-alimentacao'
+import { Route as ApiPublicCompartilharPixRouteImport } from './routes/api/public/compartilhar-pix'
 import { Route as ApiPublicHooksDueRemindersRouteImport } from './routes/api/public/hooks/due-reminders'
 
 const IndexRoute = IndexRouteImport.update({
@@ -23,6 +24,12 @@ const CartaoAlimentacaoRoute = CartaoAlimentacaoRouteImport.update({
   path: '/cartao-alimentacao',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicCompartilharPixRoute =
+  ApiPublicCompartilharPixRouteImport.update({
+    id: '/api/public/compartilhar-pix',
+    path: '/api/public/compartilhar-pix',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiPublicHooksDueRemindersRoute =
   ApiPublicHooksDueRemindersRouteImport.update({
     id: '/api/public/hooks/due-reminders',
@@ -33,31 +40,47 @@ const ApiPublicHooksDueRemindersRoute =
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/cartao-alimentacao': typeof CartaoAlimentacaoRoute
+  '/api/public/compartilhar-pix': typeof ApiPublicCompartilharPixRoute
   '/api/public/hooks/due-reminders': typeof ApiPublicHooksDueRemindersRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/cartao-alimentacao': typeof CartaoAlimentacaoRoute
+  '/api/public/compartilhar-pix': typeof ApiPublicCompartilharPixRoute
   '/api/public/hooks/due-reminders': typeof ApiPublicHooksDueRemindersRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/cartao-alimentacao': typeof CartaoAlimentacaoRoute
+  '/api/public/compartilhar-pix': typeof ApiPublicCompartilharPixRoute
   '/api/public/hooks/due-reminders': typeof ApiPublicHooksDueRemindersRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/cartao-alimentacao' | '/api/public/hooks/due-reminders'
+  fullPaths:
+    | '/'
+    | '/cartao-alimentacao'
+    | '/api/public/compartilhar-pix'
+    | '/api/public/hooks/due-reminders'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/cartao-alimentacao' | '/api/public/hooks/due-reminders'
+  to:
+    | '/'
+    | '/cartao-alimentacao'
+    | '/api/public/compartilhar-pix'
+    | '/api/public/hooks/due-reminders'
   id:
-    '__root__' | '/' | '/cartao-alimentacao' | '/api/public/hooks/due-reminders'
+    | '__root__'
+    | '/'
+    | '/cartao-alimentacao'
+    | '/api/public/compartilhar-pix'
+    | '/api/public/hooks/due-reminders'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   CartaoAlimentacaoRoute: typeof CartaoAlimentacaoRoute
+  ApiPublicCompartilharPixRoute: typeof ApiPublicCompartilharPixRoute
   ApiPublicHooksDueRemindersRoute: typeof ApiPublicHooksDueRemindersRoute
 }
 
@@ -77,6 +100,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CartaoAlimentacaoRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/compartilhar-pix': {
+      id: '/api/public/compartilhar-pix'
+      path: '/api/public/compartilhar-pix'
+      fullPath: '/api/public/compartilhar-pix'
+      preLoaderRoute: typeof ApiPublicCompartilharPixRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/hooks/due-reminders': {
       id: '/api/public/hooks/due-reminders'
       path: '/api/public/hooks/due-reminders'
@@ -90,6 +120,7 @@ declare module '@tanstack/react-router' {
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   CartaoAlimentacaoRoute: CartaoAlimentacaoRoute,
+  ApiPublicCompartilharPixRoute: ApiPublicCompartilharPixRoute,
   ApiPublicHooksDueRemindersRoute: ApiPublicHooksDueRemindersRoute,
 }
 export const routeTree = rootRouteImport

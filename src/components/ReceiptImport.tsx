@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { FileUp, LoaderCircle } from "lucide-react";
 import { toast } from "sonner";
@@ -6,10 +6,21 @@ import { Button } from "@/components/ui/button";
 import { readPixReceipt } from "@/lib/receipt.functions";
 import { validateReceiptFile, type ReceiptDraft } from "@/lib/receipt";
 
-export function ReceiptImport({ onRead }: { onRead: (draft: ReceiptDraft) => void }) {
+export function ReceiptImport({ onRead, sharedFile, onSharedConsumed }: {
+  onRead: (draft: ReceiptDraft) => void;
+  sharedFile?: File | null;
+  onSharedConsumed?: () => void;
+}) {
   const input = useRef<HTMLInputElement>(null);
   const [reading, setReading] = useState(false);
   const readReceipt = useServerFn(readPixReceipt);
+  const processedFile = useRef<File | null>(null);
+
+  useEffect(() => {
+    if (!sharedFile || processedFile.current === sharedFile) return;
+    processedFile.current = sharedFile;
+    void importFile(sharedFile).finally(() => onSharedConsumed?.());
+  }, [sharedFile]);
 
   async function importFile(file: File) {
     setReading(true);
