@@ -1,18 +1,17 @@
 import { Card, CardContent } from "@/components/ui/card";
 import { brl } from "@/lib/format";
-import { Wallet, CalendarClock, History } from "lucide-react";
+import { Wallet, History } from "lucide-react";
 
 interface Props {
   previous: number;
   current: number;
-  future: number;
 }
 
-export function BalanceCards({ previous, current, future }: Props) {
+export function BalanceCards({ previous, current }: Props) {
   const cls = (v: number) => (v >= 0 ? "text-income" : "text-expense");
 
   return (
-    <div className="grid gap-3 sm:grid-cols-3">
+    <div className="grid gap-3 sm:grid-cols-2">
       <Card>
         <CardContent className="flex items-center gap-3 p-4">
           <div className="rounded-full bg-primary/10 p-2">
@@ -41,21 +40,6 @@ export function BalanceCards({ previous, current, future }: Props) {
           </div>
         </CardContent>
       </Card>
-      <Card>
-        <CardContent className="flex items-center gap-3 p-4">
-          <div className="rounded-full bg-primary/10 p-2">
-            <CalendarClock className="h-5 w-5 text-primary" />
-          </div>
-          <div>
-            <p className="text-xs text-muted-foreground">Saldo Futuro</p>
-            <p className={`text-lg font-semibold ${cls(future)}`}>{brl(future)}</p>
-            <p className="text-[11px] text-muted-foreground">
-              Inclui anterior + agendadas
-            </p>
-          </div>
-        </CardContent>
-      </Card>
     </div>
   );
 }
-

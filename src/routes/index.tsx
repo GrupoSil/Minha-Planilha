@@ -9,7 +9,6 @@ import { useTransactions, type Transaction } from "@/hooks/use-transactions";
 import { useAuth } from "@/hooks/use-auth";
 import { supabase } from "@/integrations/supabase/client";
 import { AuthForm } from "@/components/AuthForm";
-import { SummaryCards } from "@/components/SummaryCards";
 import { BalanceCards } from "@/components/BalanceCards";
 import { MonthFilter } from "@/components/MonthFilter";
 import { TransactionForm } from "@/components/TransactionForm";
@@ -270,13 +269,7 @@ function Dashboard({ transactions, add, remove, update, updateStatus, userEmail,
           </div>
         </div>
 
-        <SummaryCards
-          income={totalIncome}
-          directExpense={totalDirectExpense}
-          indirectExpense={totalIndirectExpense}
-        />
-
-        <BalanceCards previous={previousBalance} current={currentBalance} future={futureBalance} />
+        <BalanceCards previous={previousBalance} current={currentBalance} />
 
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
           <TransactionList
@@ -314,7 +307,11 @@ function Dashboard({ transactions, add, remove, update, updateStatus, userEmail,
           <span className="capitalize">{monthLabel(year, month)}</span>
         </p>
 
-        <TotalSummary income={totalIncomeAll} expense={totalExpenseAll} />
+        <TotalSummary
+          income={totalIncomeAll}
+          expense={totalExpenseAll}
+          future={futureBalance}
+        />
 
         <FinancialInsights transactions={transactions} year={year} month={month} />
 

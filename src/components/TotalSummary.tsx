@@ -1,16 +1,22 @@
 import { Card, CardContent } from "@/components/ui/card";
 import { brl } from "@/lib/format";
-import { ArrowDownCircle, ArrowUpCircle, Scale } from "lucide-react";
+import { ArrowDownCircle, ArrowUpCircle, CalendarClock, Scale } from "lucide-react";
 
 interface Props {
   income: number;
   expense: number;
+  future?: number;
 }
 
-export function TotalSummary({ income, expense }: Props) {
+export function TotalSummary({ income, expense, future }: Props) {
   const balance = income - expense;
+  const hasFuture = typeof future === "number";
+  const gridCls = hasFuture
+    ? "grid gap-3 sm:grid-cols-2 lg:grid-cols-4"
+    : "grid gap-3 sm:grid-cols-3";
+
   return (
-    <div className="grid gap-3 sm:grid-cols-3">
+    <div className={gridCls}>
       <Card>
         <CardContent className="flex items-center gap-3 p-4">
           <div className="rounded-full bg-income/10 p-2">
@@ -50,6 +56,28 @@ export function TotalSummary({ income, expense }: Props) {
           </div>
         </CardContent>
       </Card>
+      {hasFuture && (
+        <Card className="border-primary/40">
+          <CardContent className="flex items-center gap-3 p-4">
+            <div className="rounded-full bg-primary/10 p-2">
+              <CalendarClock className="h-5 w-5 text-primary" />
+            </div>
+            <div>
+              <p className="text-xs text-muted-foreground">Saldo Futuro</p>
+              <p
+                className={`text-lg font-semibold ${
+                  future >= 0 ? "text-income" : "text-expense"
+                }`}
+              >
+                {brl(future)}
+              </p>
+              <p className="text-[11px] text-muted-foreground">
+                Inclui anterior + agendadas
+              </p>
+            </div>
+          </CardContent>
+        </Card>
+      )}
     </div>
   );
 }
