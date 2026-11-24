@@ -6,7 +6,7 @@ export const Route = createFileRoute("/api/public/compartilhar-pix")({
     handlers: {
       POST: ({ request }) => sharedReceiptResponse(request, () => fetch(new URL("/", request.url), {
         headers: { Accept: "text/html" },
-        redirect: "error",
+        redirect: "manual",
       })),
     },
   },
