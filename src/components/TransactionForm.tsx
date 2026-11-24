@@ -20,6 +20,7 @@ import {
 } from "@/components/ui/select";
 import { Plus } from "lucide-react";
 import { toast } from "sonner";
+import type { ReceiptDraft } from "@/lib/receipt";
 import {
   EXPENSE_CATEGORIES,
   INCOME_CATEGORIES,
@@ -49,8 +50,9 @@ const schema = z
   });
 
 interface Props {
-  onAdd: (t: Omit<Transaction, "id">) => void;
-  onEdit?: (t: Transaction) => void;
+  onAdd: (t: Omit<Transaction, "id">) => void | Promise<void>;
+  onEdit?: (t: Transaction) => void | Promise<void>;
+  receiptDraft?: ReceiptDraft | null;
   transaction?: Transaction | null;
   open?: boolean;
   onOpenChange?: (open: boolean) => void;
@@ -62,6 +64,7 @@ export function TransactionForm({
   transaction,
   open: openProp,
   onOpenChange,
+  receiptDraft,
 }: Props) {
   const isEdit = !!transaction;
   const [open, setOpen] = useState(false);
@@ -72,6 +75,7 @@ export function TransactionForm({
   const [date, setDate] = useState(() => new Date().toISOString().slice(0, 10));
   const [status, setStatus] = useState<ExpenseStatus>("paid");
   const [kind, setKind] = useState<ExpenseKind>("direta");
+  const [saving, setSaving] = useState(false);
 
   useEffect(() => {
     if (transaction) {
@@ -82,10 +86,18 @@ export function TransactionForm({
       setDate(transaction.date);
       setStatus(transaction.status ?? "paid");
       setKind(transaction.kind ?? "direta");
+    } else if (receiptDraft) {
+      setType("expense");
+      setDescription(receiptDraft.description);
+      setAmount(receiptDraft.amount === null ? "" : String(receiptDraft.amount).replace(".", ","));
+      setCategory("");
+      setDate(receiptDraft.date);
+      setStatus("paid");
+      setKind("indireta");
     } else {
       reset();
     }
-  }, [transaction]);
+  }, [transaction, receiptDraft]);
 
   function reset() {
     setType("expense");
@@ -97,8 +109,9 @@ export function TransactionForm({
     setKind("direta");
   }
 
-  function handleSubmit(e: React.FormEvent) {
+  async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
+    if (saving) return;
     const parsed = schema.safeParse({
       type,
       description,
@@ -109,24 +122,41 @@ export function TransactionForm({
       kind: type === "expense" ? kind : undefined,
     });
     if (!parsed.success) {
-      toast.error(parsed.error.issues[0].message);
+      toast.error(parsed.error.issues[0]?.message ?? "Confira os dados do lançamento.");
       return;
     }
-    if (isEdit && transaction && onEdit) {
-      onEdit({ ...transaction, ...parsed.data });
-      toast.success("Lançamento atualizado");
-      setOpen(false);
-    } else {
-      onAdd(parsed.data);
-      toast.success(type === "income" ? "Receita adicionada" : "Despesa adicionada");
+    const value: Omit<Transaction, "id"> = {
+      type: parsed.data.type,
+      description: parsed.data.description,
+      amount: parsed.data.amount,
+      category: parsed.data.category,
+      date: parsed.data.date,
+      ...(parsed.data.type === "expense" ? { status, kind } : {}),
+    };
+    setSaving(true);
+    try {
+      if (isEdit && transaction && onEdit) {
+        await onEdit({ ...transaction, ...value });
+        toast.success("Lançamento atualizado");
+      } else {
+        await onAdd(value);
+        toast.success(type === "income" ? "Receita adicionada" : "Despesa adicionada");
+      }
+      setDialogOpen(false);
       reset();
-      setOpen(false);
+    } catch {
+      toast.error(
+        "Não foi possível salvar o lançamento. Seus dados foram mantidos; tente novamente.",
+      );
+    } finally {
+      setSaving(false);
     }
   }
 
   const isControlled = openProp !== undefined;
   const dialogOpen = isControlled ? openProp : open;
   const setDialogOpen = (v: boolean) => {
+    if (saving) return;
     if (isControlled) {
       onOpenChange?.(v);
     } else {
@@ -147,146 +177,156 @@ export function TransactionForm({
       )}
       <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-md">
         <DialogHeader>
-          <DialogTitle>{isEdit ? "Editar lançamento" : "Novo lançamento"}</DialogTitle>
+          <DialogTitle>
+            {isEdit
+              ? "Editar lançamento"
+              : receiptDraft
+                ? "Revisar despesa PIX"
+                : "Novo lançamento"}
+          </DialogTitle>
         </DialogHeader>
         <form onSubmit={handleSubmit} className="space-y-4">
-          <div className="grid grid-cols-2 gap-2">
-            <Button
-              type="button"
-              variant={type === "income" ? "default" : "outline"}
-              className={
-                type === "income"
-                  ? "bg-income text-income-foreground hover:bg-income/90"
-                  : ""
-              }
-              onClick={() => { setType("income"); setCategory(""); }}
-            >
-              Receita
-            </Button>
-            <Button
-              type="button"
-              variant={type === "expense" ? "default" : "outline"}
-              className={
-                type === "expense"
-                  ? "bg-expense text-expense-foreground hover:bg-expense/90"
-                  : ""
-              }
-              onClick={() => { setType("expense"); setCategory(""); }}
-            >
-              Despesa
-            </Button>
-          </div>
-
-          <div className="space-y-1.5">
-            <Label htmlFor="description">Descrição</Label>
-            <Input
-              id="description"
-              value={description}
-              onChange={(e) => setDescription(e.target.value)}
-              placeholder="Ex: Supermercado"
-              maxLength={80}
-            />
-          </div>
-
-          <div className="grid grid-cols-2 gap-3">
-            <div className="space-y-1.5">
-              <Label htmlFor="amount">Valor (R$)</Label>
-              <Input
-                id="amount"
-                inputMode="decimal"
-                value={amount}
-                onChange={(e) => setAmount(e.target.value)}
-                placeholder="0,00"
-              />
-            </div>
-            <div className="space-y-1.5">
-              <Label htmlFor="date">
-                {type === "expense" && status === "scheduled"
-                  ? "Data agendada"
-                  : "Data"}
-              </Label>
-              <Input
-                id="date"
-                type="date"
-                value={date}
-                onChange={(e) => setDate(e.target.value)}
-              />
-            </div>
-          </div>
-
-          <div className="space-y-1.5">
-            <Label>Categoria</Label>
-            <Select value={category} onValueChange={setCategory}>
-              <SelectTrigger>
-                <SelectValue placeholder="Selecione uma categoria" />
-              </SelectTrigger>
-              <SelectContent>
-                {(type === "income" ? INCOME_CATEGORIES : EXPENSE_CATEGORIES).map((c) => (
-                  <SelectItem key={c} value={c}>
-                    {c}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
-
-          {type === "expense" && (
-            <div className="space-y-1.5">
-              <Label>Status da despesa</Label>
+          <fieldset disabled={saving} className="space-y-4 min-w-0">
+            {!receiptDraft && (
               <div className="grid grid-cols-2 gap-2">
                 <Button
                   type="button"
-                  variant={status === "paid" ? "default" : "outline"}
+                  variant={type === "income" ? "default" : "outline"}
                   className={
-                    status === "paid"
-                      ? "bg-income text-income-foreground hover:bg-income/90"
+                    type === "income" ? "bg-income text-income-foreground hover:bg-income/90" : ""
+                  }
+                  onClick={() => {
+                    setType("income");
+                    setCategory("");
+                  }}
+                >
+                  Receita
+                </Button>
+                <Button
+                  type="button"
+                  variant={type === "expense" ? "default" : "outline"}
+                  className={
+                    type === "expense"
+                      ? "bg-expense text-expense-foreground hover:bg-expense/90"
                       : ""
                   }
-                  onClick={() => setStatus("paid")}
+                  onClick={() => {
+                    setType("expense");
+                    setCategory("");
+                  }}
                 >
-                  Paga
-                </Button>
-                <Button
-                  type="button"
-                  variant={status === "scheduled" ? "default" : "outline"}
-                  onClick={() => setStatus("scheduled")}
-                >
-                  Agendada
+                  Despesa
                 </Button>
               </div>
-              <p className="text-[11px] text-muted-foreground">
-                Pagas entram no Saldo Atual. Agendadas só entram no Saldo Futuro.
-              </p>
-            </div>
-          )}
+            )}
 
-          {type === "expense" && (
             <div className="space-y-1.5">
-              <Label>Tipo da despesa</Label>
-              <div className="grid grid-cols-2 gap-2">
-                <Button
-                  type="button"
-                  variant={kind === "direta" ? "default" : "outline"}
-                  onClick={() => setKind("direta")}
-                >
-                  Fixa
-                </Button>
-                <Button
-                  type="button"
-                  variant={kind === "indireta" ? "default" : "outline"}
-                  onClick={() => setKind("indireta")}
-                >
-                  Variável
-                </Button>
+              <Label htmlFor="description">Descrição</Label>
+              <Input
+                id="description"
+                value={description}
+                onChange={(e) => setDescription(e.target.value)}
+                placeholder="Ex: Supermercado"
+                maxLength={80}
+              />
+            </div>
+
+            <div className="grid grid-cols-2 gap-3">
+              <div className="space-y-1.5">
+                <Label htmlFor="amount">Valor (R$)</Label>
+                <Input
+                  id="amount"
+                  inputMode="decimal"
+                  value={amount}
+                  onChange={(e) => setAmount(e.target.value)}
+                  placeholder="0,00"
+                />
+              </div>
+              <div className="space-y-1.5">
+                <Label htmlFor="date">
+                  {type === "expense" && status === "scheduled" ? "Data agendada" : "Data"}
+                </Label>
+                <Input
+                  id="date"
+                  type="date"
+                  value={date}
+                  onChange={(e) => setDate(e.target.value)}
+                />
               </div>
             </div>
-          )}
 
-          <DialogFooter>
-            <Button type="submit" className="w-full">
-              Salvar
-            </Button>
-          </DialogFooter>
+            <div className="space-y-1.5">
+              <Label>Categoria</Label>
+              <Select value={category} onValueChange={setCategory}>
+                <SelectTrigger>
+                  <SelectValue placeholder="Selecione uma categoria" />
+                </SelectTrigger>
+                <SelectContent>
+                  {(type === "income" ? INCOME_CATEGORIES : EXPENSE_CATEGORIES).map((c) => (
+                    <SelectItem key={c} value={c}>
+                      {c}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+
+            {type === "expense" && !receiptDraft && (
+              <div className="space-y-1.5">
+                <Label>Status da despesa</Label>
+                <div className="grid grid-cols-2 gap-2">
+                  <Button
+                    type="button"
+                    variant={status === "paid" ? "default" : "outline"}
+                    className={
+                      status === "paid" ? "bg-income text-income-foreground hover:bg-income/90" : ""
+                    }
+                    onClick={() => setStatus("paid")}
+                  >
+                    Paga
+                  </Button>
+                  <Button
+                    type="button"
+                    variant={status === "scheduled" ? "default" : "outline"}
+                    onClick={() => setStatus("scheduled")}
+                  >
+                    Agendada
+                  </Button>
+                </div>
+                <p className="text-[11px] text-muted-foreground">
+                  Pagas entram no Saldo Atual. Agendadas só entram no Saldo Futuro.
+                </p>
+              </div>
+            )}
+
+            {type === "expense" && (
+              <div className="space-y-1.5">
+                <Label>Tipo da despesa</Label>
+                <div className="grid grid-cols-2 gap-2">
+                  <Button
+                    type="button"
+                    variant={kind === "direta" ? "default" : "outline"}
+                    onClick={() => setKind("direta")}
+                  >
+                    Fixa
+                  </Button>
+                  <Button
+                    type="button"
+                    variant={kind === "indireta" ? "default" : "outline"}
+                    onClick={() => setKind("indireta")}
+                  >
+                    Variável
+                  </Button>
+                </div>
+              </div>
+            )}
+
+            <DialogFooter>
+              <Button type="submit" className="w-full" disabled={saving}>
+                {saving ? "Salvando…" : "Salvar"}
+              </Button>
+            </DialogFooter>
+          </fieldset>
         </form>
       </DialogContent>
     </Dialog>

@@ -31,6 +31,10 @@ export const Route = createFileRoute("/cartao-alimentacao")({
   head: () => ({
     meta: [
       { title: "Cartão Alimentação — Minha Planilha Financeira" },
+      { property: "og:title", content: "Cartão Alimentação — Minha Planilha Financeira" },
+      { property: "og:description", content: "Controle as receitas e despesas do seu cartão alimentação de forma simples." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
       {
         name: "description",
         content:

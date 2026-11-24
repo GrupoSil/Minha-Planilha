@@ -11,6 +11,8 @@ import { SummaryCards } from "@/components/SummaryCards";
 import { BalanceCards } from "@/components/BalanceCards";
 import { MonthFilter } from "@/components/MonthFilter";
 import { TransactionForm } from "@/components/TransactionForm";
+import { ReceiptImport } from "@/components/ReceiptImport";
+import type { ReceiptDraft } from "@/lib/receipt";
 import { TransactionList } from "@/components/TransactionList";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { NotificationToggle } from "@/components/NotificationToggle";
@@ -27,6 +29,8 @@ export const Route = createFileRoute("/")({
           "Cadastre receitas e despesas e acompanhe seu controle financeiro mensal em uma visão clara.",
       },
       { property: "og:title", content: "Minha Planilha Financeira" },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
       {
         property: "og:description",
         content:
@@ -74,6 +78,7 @@ function Dashboard({ transactions, add, remove, update, updateStatus, userEmail 
   const [month, setMonth] = useState(today.getMonth());
   const [editingTransaction, setEditingTransaction] = useState<Transaction | null>(null);
   const [formOpen, setFormOpen] = useState(false);
+  const [receiptDraft, setReceiptDraft] = useState<ReceiptDraft | null>(null);
 
   const monthTx = useMemo(
     () =>
@@ -173,11 +178,12 @@ function Dashboard({ transactions, add, remove, update, updateStatus, userEmail 
             <TransactionForm
               onAdd={add}
               transaction={editingTransaction}
-              onEdit={(t) => { update(t.id, t); setEditingTransaction(null); setFormOpen(false); }}
+              receiptDraft={receiptDraft}
+              onEdit={async (t) => { await update(t.id, t); setEditingTransaction(null); setFormOpen(false); }}
               open={formOpen || !!editingTransaction}
               onOpenChange={(open) => {
                 setFormOpen(open);
-                if (!open) setEditingTransaction(null);
+                if (!open) { setEditingTransaction(null); setReceiptDraft(null); }
               }}
             />
             <Button
@@ -218,11 +224,23 @@ function Dashboard({ transactions, add, remove, update, updateStatus, userEmail 
               setMonth(m);
             }}
           />
+          <div className="flex flex-wrap items-center gap-2">
+          <ReceiptImport onRead={(draft) => {
+            setEditingTransaction(null);
+            setReceiptDraft(draft);
+            setFormOpen(true);
+            if (draft.date) {
+              const paymentDate = new Date(`${draft.date}T00:00:00`);
+              setYear(paymentDate.getFullYear());
+              setMonth(paymentDate.getMonth());
+            }
+          }} />
           <Button variant="outline" size="sm" onClick={exportCsv} disabled={monthTx.length === 0}>
             <Download className="mr-1 h-4 w-4" />
             <span className="hidden sm:inline">Exportar CSV</span>
             <span className="sm:hidden">CSV</span>
           </Button>
+          </div>
         </div>
 
         <SummaryCards
@@ -233,7 +251,7 @@ function Dashboard({ transactions, add, remove, update, updateStatus, userEmail 
 
         <BalanceCards previous={previousBalance} current={currentBalance} future={futureBalance} />
 
-        <div className="grid gap-4 md:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
           <TransactionList
             title="Receitas"
             variant="income"

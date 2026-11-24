@@ -152,7 +152,7 @@ export function useTransactions() {
 
   const add = useCallback(
     async (t: Omit<Transaction, "id">) => {
-      if (!user) return;
+      if (!user) throw new Error("Entre na sua conta para salvar.");
       const payload = {
         user_id: user.id,
         type: t.type,
@@ -170,7 +170,7 @@ export function useTransactions() {
         .single();
       if (error || !data) {
         console.error("Insert failed", error);
-        return;
+        throw new Error("Não foi possível salvar a despesa.");
       }
       setTransactions((prev) => [rowToTransaction(data), ...prev]);
     },
@@ -222,7 +222,7 @@ export function useTransactions() {
         .eq("id", id);
       if (error) {
         console.error("Update failed", error);
-        return;
+        throw new Error("Não foi possível atualizar o lançamento.");
       }
       setTransactions((prev) =>
         prev.map((t) => (t.id === id ? { ...t, ...patch } : t)),

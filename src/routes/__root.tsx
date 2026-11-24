@@ -96,8 +96,6 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "twitter:site", content: "@Lovable" },
       { name: "twitter:title", content: "Minha Planilha Financeira" },
       { name: "twitter:description", content: "App para lançamentos de Receitas e Despesas" },
-      { property: "og:image", content: "https://storage.googleapis.com/gpt-engineer-file-uploads/g7Cyr3CVTfTpIYp8Sa6mR2mtLLr1/social-images/social-1780324990646-ChatGPT_Image_1_de_jun._de_2026,_11_41_32.webp" },
-      { name: "twitter:image", content: "https://storage.googleapis.com/gpt-engineer-file-uploads/g7Cyr3CVTfTpIYp8Sa6mR2mtLLr1/social-images/social-1780324990646-ChatGPT_Image_1_de_jun._de_2026,_11_41_32.webp" },
     ],
     links: [
       {
