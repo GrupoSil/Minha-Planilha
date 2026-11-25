@@ -65,9 +65,9 @@ export function TransactionList<T extends TransactionListItem>({
                 <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full ${badgeClass}`} aria-hidden>
                   <CatIcon className="h-4 w-4" />
                 </span>
-                <div className="min-w-0 flex-1">
-                  <p className="truncate text-sm font-semibold">{t.description}</p>
-                  <p className="truncate text-xs text-muted-foreground">
+                <div className="min-w-0 flex-1 basis-full sm:basis-auto">
+                  <p className="break-words text-sm font-semibold">{t.description}</p>
+                  <p className="break-words text-xs text-muted-foreground">
                     {t.category ? `${t.category} • ` : ""}{formatDate(t.date)}
                   </p>
                 </div>
