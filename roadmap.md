@@ -1,3 +1,10 @@
+# Acabamento visual aprovado
+
+- [x] Aplicar fonte, cores, botões e cartões do modelo Moderno & Acolhedor sem alterar dados ou organização.
+- [x] Verificar Minha conta, Cartão Alimentação e formulário em celular/computador e modos claro/escuro.
+
+Verificação: conta conectada com 53 lançamentos e 13 categorias no gráfico; fonte carregada, formulário aberto sem salvar, telas de 390 e 932 pixels sem rolagem horizontal ou erros de execução. Cartão Alimentação conferido na conta conectada; o mês exibido não contém lançamentos. Os 19 testes existentes passaram.
+
 # Gráfico e assistente financeira
 
 - [x] Mostrar despesas de Minha conta por categoria no mês selecionado.

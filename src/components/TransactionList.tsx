@@ -67,20 +67,21 @@ export function TransactionList<T extends TransactionListItem>({
                   </p>
                 </div>
                 {!isIncome && onToggleStatus && (
-                  <button
+                  <Button
+                    variant="ghost"
                     type="button"
                     onClick={() =>
                       onToggleStatus(t.id, isScheduled ? "paid" : "scheduled")
                     }
-                    className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide transition-colors ${
+                    className={`h-auto shrink-0 rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase transition-colors ${
                       isScheduled
-                        ? "bg-amber-100 text-amber-700 hover:bg-amber-200"
+                        ? "bg-scheduled text-scheduled-foreground hover:bg-scheduled/80"
                         : "bg-income/15 text-income hover:bg-income/25"
                     }`}
                     title="Clique para alternar status"
                   >
                     {isScheduled ? "Agendada" : "Paga"}
-                  </button>
+                  </Button>
                 )}
                 <span className={`shrink-0 text-sm font-semibold ${accentClass} ml-auto sm:ml-0`}>
                   {isIncome ? "+" : "-"} {brl(t.amount)}

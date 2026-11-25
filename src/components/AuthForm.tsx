@@ -51,7 +51,7 @@ export function AuthForm() {
 
   return (
     <div className="flex min-h-screen items-center justify-center bg-background px-4">
-      <div className="w-full max-w-sm space-y-6 rounded-xl border bg-card p-6 shadow-sm">
+      <div className="w-full max-w-sm space-y-6 rounded-lg border bg-card p-6 shadow-card">
         <div className="flex flex-col items-center text-center">
           <div className="rounded-lg bg-primary/10 p-2">
             <Wallet className="h-6 w-6 text-primary" />
