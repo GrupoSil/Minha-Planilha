@@ -58,59 +58,44 @@ export function TransactionList<T extends TransactionListItem>({
             const isScheduled = !isIncome && t.status === "scheduled";
             const CatIcon = categoryIcon(t.category, variant);
             return (
-              <div
-                key={t.id}
-                className="group flex flex-wrap items-center gap-x-3 gap-y-1 border-b border-border/70 py-3 last:border-b-0 sm:flex-nowrap"
-              >
-                <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full ${badgeClass}`} aria-hidden>
+              <div key={t.id} className="group flex items-start gap-3 border-b border-border/70 py-3 last:border-b-0">
+                <span className={`mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-full ${badgeClass}`} aria-hidden>
                   <CatIcon className="h-4 w-4" />
                 </span>
-                <div className="min-w-0 flex-1 basis-full sm:basis-auto">
-                  <p className="break-words text-sm font-semibold">{t.description}</p>
-                  <p className="break-words text-xs text-muted-foreground">
-                    {t.category ? `${t.category} • ` : ""}{formatDate(t.date)}
-                  </p>
+                <div className="min-w-0 flex-1">
+                  <div className="flex items-start gap-2">
+                    <p className="min-w-0 flex-1 break-words text-sm font-semibold">{t.description}</p>
+                    <span className={`shrink-0 text-sm font-semibold tabular-nums ${accentClass}`}>{brl(t.amount)}</span>
+                    {onEdit && (
+                      <Button size="icon" variant="ghost" className="-my-1 h-7 w-7 shrink-0 text-muted-foreground hover:text-primary" onClick={() => onEdit(t)} aria-label="Editar lançamento">
+                        <Pencil className="h-4 w-4" />
+                      </Button>
+                    )}
+                    <Button size="icon" variant="ghost" className="-my-1 h-7 w-7 shrink-0 text-muted-foreground hover:text-destructive" onClick={() => onRemove(t.id)} aria-label="Remover lançamento">
+                      <Trash2 className="h-4 w-4" />
+                    </Button>
+                  </div>
+                  <div className="mt-1 flex flex-wrap items-center gap-2">
+                    <p className="break-words text-xs text-muted-foreground">
+                      {t.category ? `${t.category} - ` : ""}{formatDate(t.date)}
+                    </p>
+                    {!isIncome && onToggleStatus && (
+                      <Button
+                        variant="ghost"
+                        type="button"
+                        onClick={() => onToggleStatus(t.id, isScheduled ? "paid" : "scheduled")}
+                        className={`h-auto shrink-0 rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase transition-colors ${
+                          isScheduled
+                            ? "bg-scheduled text-scheduled-foreground hover:bg-scheduled/80"
+                            : "bg-income/15 text-income hover:bg-income/25"
+                        }`}
+                        title="Clique para alternar status"
+                      >
+                        {isScheduled ? "Agendada" : "Paga"}
+                      </Button>
+                    )}
+                  </div>
                 </div>
-                {!isIncome && onToggleStatus && (
-                  <Button
-                    variant="ghost"
-                    type="button"
-                    onClick={() =>
-                      onToggleStatus(t.id, isScheduled ? "paid" : "scheduled")
-                    }
-                    className={`h-auto shrink-0 rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase transition-colors ${
-                      isScheduled
-                        ? "bg-scheduled text-scheduled-foreground hover:bg-scheduled/80"
-                        : "bg-income/15 text-income hover:bg-income/25"
-                    }`}
-                    title="Clique para alternar status"
-                  >
-                    {isScheduled ? "Agendada" : "Paga"}
-                  </Button>
-                )}
-                <span className={`shrink-0 text-sm font-semibold tabular-nums ${accentClass} ml-auto sm:ml-0`}>
-                  {isIncome ? "+" : "-"} {brl(t.amount)}
-                </span>
-                {onEdit && (
-                  <Button
-                    size="icon"
-                    variant="ghost"
-                    className="h-7 w-7 shrink-0 text-muted-foreground opacity-70 hover:text-primary group-hover:opacity-100"
-                    onClick={() => onEdit(t)}
-                    aria-label="Editar lançamento"
-                  >
-                    <Pencil className="h-4 w-4" />
-                  </Button>
-                )}
-                <Button
-                  size="icon"
-                  variant="ghost"
-                  className="h-7 w-7 shrink-0 text-muted-foreground opacity-70 hover:text-destructive group-hover:opacity-100"
-                  onClick={() => onRemove(t.id)}
-                  aria-label="Remover lançamento"
-                >
-                  <Trash2 className="h-4 w-4" />
-                </Button>
               </div>
             );
           })
