@@ -21,24 +21,30 @@ const paymentDate = z
   });
 
 export const receiptResultSchema = z.object({
-  isPaid: z.boolean(),
+  status: z.enum(["paid", "scheduled", "not_a_payment"]),
   amount: z.number().finite().positive().nullable(),
   date: paymentDate.nullable(),
   recipient: z.string().trim().max(200).nullable(),
 });
 
-export type ReceiptDraft = { description: string; amount: number | null; date: string };
+export type ReceiptDraft = {
+  description: string;
+  amount: number | null;
+  date: string;
+  status: "paid" | "scheduled";
+};
 
 export function receiptToDraft(input: unknown): ReceiptDraft {
   const receipt = receiptResultSchema.parse(input);
-  if (!receipt.isPaid) {
+  if (receipt.status === "not_a_payment") {
     throw new Error(
-      "Não foi identificado um pagamento concluído. Selecione o comprovante de um pagamento realizado.",
+      "Não foi identificado um pagamento ou agendamento. Selecione o comprovante de um pagamento realizado ou agendado.",
     );
   }
   return {
     description: receipt.recipient?.slice(0, 80) ?? "",
     amount: receipt.amount,
     date: receipt.date ?? "",
+    status: receipt.status,
   };
 }
