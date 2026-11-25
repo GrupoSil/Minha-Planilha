@@ -2,6 +2,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Pencil, Trash2, TrendingDown, TrendingUp } from "lucide-react";
 import { brl, formatDate } from "@/lib/format";
+import { categoryIcon } from "@/lib/category-icons";
 import type { ExpenseStatus } from "@/hooks/use-transactions";
 
 export interface TransactionListItem {
@@ -35,7 +36,7 @@ export function TransactionList<T extends TransactionListItem>({
 }: Props<T>) {
   const isIncome = variant === "income";
   const accentClass = isIncome ? "text-income" : "text-expense";
-  const borderClass = isIncome ? "border-l-income" : "border-l-expense";
+  const badgeClass = isIncome ? "bg-income/12 text-income" : "bg-expense/12 text-expense";
   const Icon = isIncome ? TrendingUp : TrendingDown;
 
   return (
@@ -47,7 +48,7 @@ export function TransactionList<T extends TransactionListItem>({
         </CardTitle>
         <span className={`text-sm font-semibold ${accentClass}`}>{brl(total)}</span>
       </CardHeader>
-      <CardContent className="flex-1 space-y-2">
+      <CardContent className="flex-1">
         {items.length === 0 ? (
           <p className="py-8 text-center text-sm text-muted-foreground">
             Nenhum lançamento neste mês
@@ -55,13 +56,17 @@ export function TransactionList<T extends TransactionListItem>({
         ) : (
           items.map((t) => {
             const isScheduled = !isIncome && t.status === "scheduled";
+            const CatIcon = categoryIcon(t.category, variant);
             return (
               <div
                 key={t.id}
-                className={`flex flex-wrap items-center gap-x-2 gap-y-1 rounded-md border-l-4 ${borderClass} bg-muted/40 px-2 py-2 sm:flex-nowrap sm:px-3`}
+                className="group flex flex-wrap items-center gap-x-3 gap-y-1 border-b border-border/70 py-3 last:border-b-0 sm:flex-nowrap"
               >
-                <div className="min-w-0 flex-1 basis-full sm:basis-0">
-                  <p className="truncate text-sm font-medium">{t.description}</p>
+                <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full ${badgeClass}`} aria-hidden>
+                  <CatIcon className="h-4 w-4" />
+                </span>
+                <div className="min-w-0 flex-1">
+                  <p className="truncate text-sm font-semibold">{t.description}</p>
                   <p className="truncate text-xs text-muted-foreground">
                     {t.category ? `${t.category} • ` : ""}{formatDate(t.date)}
                   </p>
@@ -83,14 +88,14 @@ export function TransactionList<T extends TransactionListItem>({
                     {isScheduled ? "Agendada" : "Paga"}
                   </Button>
                 )}
-                <span className={`shrink-0 text-sm font-semibold ${accentClass} ml-auto sm:ml-0`}>
+                <span className={`shrink-0 text-sm font-semibold tabular-nums ${accentClass} ml-auto sm:ml-0`}>
                   {isIncome ? "+" : "-"} {brl(t.amount)}
                 </span>
                 {onEdit && (
                   <Button
                     size="icon"
                     variant="ghost"
-                    className="h-7 w-7 shrink-0 text-muted-foreground hover:text-primary"
+                    className="h-7 w-7 shrink-0 text-muted-foreground opacity-70 hover:text-primary group-hover:opacity-100"
                     onClick={() => onEdit(t)}
                     aria-label="Editar lançamento"
                   >
@@ -100,7 +105,7 @@ export function TransactionList<T extends TransactionListItem>({
                 <Button
                   size="icon"
                   variant="ghost"
-                  className="h-7 w-7 shrink-0 text-muted-foreground hover:text-destructive"
+                  className="h-7 w-7 shrink-0 text-muted-foreground opacity-70 hover:text-destructive group-hover:opacity-100"
                   onClick={() => onRemove(t.id)}
                   aria-label="Remover lançamento"
                 >

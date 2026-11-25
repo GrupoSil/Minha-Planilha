@@ -29,6 +29,16 @@ function InsightsContent({ comparison, year, month }: { comparison: ReturnType<t
   const { current } = comparison;
   const categories = current.categories;
   const selectedCategory = categories.find((c) => c.category === selected);
+  // Tiny slices (< 3%) are drawn as one "Outras categorias" slice; the table still lists every category.
+  const colorOf = (index: number) => `var(--spending-${index % 16 + 1})`;
+  const OTHERS = "Outras categorias";
+  const big = categories.map((c, index) => ({ ...c, fill: colorOf(index) })).filter((c) => c.percent >= 3);
+  const small = categories.filter((c) => c.percent < 3);
+  const slices = small.length > 1
+    ? [...big, { category: OTHERS, amount: small.reduce((s, c) => s + c.amount, 0), percent: small.reduce((s, c) => s + c.percent, 0), fill: "var(--muted-foreground)" }]
+    : categories.map((c, index) => ({ ...c, fill: colorOf(index) }));
+  const smallNames = new Set(small.length > 1 ? small.map((c) => c.category) : []);
+  const isDimmed = (name: string) => !!selected && selected !== name && !(name === OTHERS && smallNames.has(selected));
   const previousLabel = monthLabel(month === 0 ? year - 1 : year, month === 0 ? 11 : month - 1);
   async function handleAnalyze() {
     if (pending.current || current.expenses === 0) return;
@@ -59,31 +69,30 @@ function InsightsContent({ comparison, year, month }: { comparison: ReturnType<t
               <ClientOnly fallback={<div className="h-[280px]" />}>
                 <ResponsiveContainer width="100%" height="100%">
                   <PieChart>
-                    <Pie data={categories} dataKey="amount" nameKey="category" innerRadius="57%" outerRadius="90%" paddingAngle={categories.length > 1 ? 2 : 0} stroke="var(--background)" strokeWidth={2} isAnimationActive={false}
-                      onMouseEnter={(_, index) => setSelected(categories[index]?.category ?? null)}
+                    <Pie data={slices} dataKey="amount" nameKey="category" outerRadius="92%" stroke="var(--card)" strokeWidth={2} isAnimationActive={false}
+                      onMouseEnter={(_, index) => setSelected(slices[index]?.category ?? null)}
                       onMouseLeave={() => setSelected(null)}
-                      onClick={(_, index) => setSelected(categories[index]?.category ?? null)}>
-                      {categories.map((c, index) => <Cell key={c.category} fill={`var(--spending-${index % 16 + 1})`} opacity={selected && selected !== c.category ? 0.4 : 1} />)}
+                      onClick={(_, index) => setSelected(slices[index]?.category ?? null)}>
+                      {slices.map((c) => <Cell key={c.category} fill={c.fill} opacity={isDimmed(c.category) ? 0.35 : 1} />)}
                     </Pie>
                   </PieChart>
                 </ResponsiveContainer>
               </ClientOnly>
-              <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center px-16 text-center">
-                <span className="max-w-full break-words text-xs text-muted-foreground">{selectedCategory?.category ?? "Total de despesas"}</span>
-                <strong className="mt-1 text-lg">{brl(selectedCategory?.amount ?? current.expenses)}</strong>
-                {selectedCategory && <span className="text-xs text-muted-foreground">{percentage(selectedCategory.percent)}</span>}
-              </div>
             </div>
-            <ul className="grid min-w-0 gap-x-5 gap-y-1 sm:grid-cols-2 md:grid-cols-1 lg:grid-cols-2">
+            <div className="min-w-0">
+            <p className="mb-2 flex items-baseline justify-between gap-2 px-2 text-sm"><span className="text-muted-foreground">{selectedCategory?.category ?? (selected === OTHERS ? OTHERS : "Total de despesas")}</span><strong className="tabular-nums">{brl(selectedCategory?.amount ?? (selected === OTHERS ? slices.at(-1)?.amount ?? 0 : current.expenses))}</strong></p>
+            <div className="grid grid-cols-[minmax(0,1fr)_auto_3.5rem] gap-x-3 border-b px-2 pb-1 text-[11px] font-medium uppercase text-muted-foreground"><span>Categoria</span><span className="text-right">Valor</span><span className="text-right">%</span></div>
+            <ul className="min-w-0 divide-y divide-border/70">
               {categories.map((c, index) => <li key={c.category} className="min-w-0">
                 <Button variant="ghost" onClick={() => setSelected(selected === c.category ? null : c.category)} aria-pressed={selected === c.category}
-                  className="h-auto w-full justify-start whitespace-normal px-2 py-2 text-left font-normal">
-                  <svg className="h-3 w-3 shrink-0" viewBox="0 0 12 12" aria-hidden><circle cx="6" cy="6" r="5" fill={`var(--spending-${index % 16 + 1})`} /></svg>
-                  <span className="min-w-0 flex-1 break-words text-xs">{c.category}</span>
-                  <span className="shrink-0 text-right text-xs"><span className="block font-semibold">{brl(c.amount)}</span><span className="text-muted-foreground">{percentage(c.percent)}</span></span>
+                  className="grid h-auto w-full grid-cols-[minmax(0,1fr)_auto_3.5rem] gap-x-3 whitespace-normal rounded-md px-2 py-2 text-left font-normal shadow-none">
+                  <span className="flex min-w-0 items-center gap-2"><svg className="h-2.5 w-2.5 shrink-0" viewBox="0 0 12 12" aria-hidden><circle cx="6" cy="6" r="6" fill={colorOf(index)} /></svg><span className="min-w-0 break-words text-sm">{c.category}</span></span>
+                  <span className="text-right text-sm font-semibold tabular-nums">{brl(c.amount)}</span>
+                  <span className="text-right text-sm tabular-nums text-muted-foreground">{percentage(c.percent)}</span>
                 </Button>
               </li>)}
             </ul>
+            </div>
           </div>
           {current.scheduled > 0 && <p className="text-xs text-muted-foreground">Inclui {brl(current.scheduled)} em despesas agendadas.</p>}
         </>}
