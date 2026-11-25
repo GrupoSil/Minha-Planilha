@@ -18,9 +18,10 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Plus } from "lucide-react";
+import { Plus, Tag } from "lucide-react";
 import { toast } from "sonner";
 import type { ReceiptDraft } from "@/lib/receipt";
+import { useCustomCategories, MAX_CATEGORY_LENGTH } from "@/hooks/use-custom-categories";
 import {
   EXPENSE_CATEGORIES,
   INCOME_CATEGORIES,
@@ -76,6 +77,14 @@ export function TransactionForm({
   const [status, setStatus] = useState<ExpenseStatus>("paid");
   const [kind, setKind] = useState<ExpenseKind>("direta");
   const [saving, setSaving] = useState(false);
+  const { customCategories, addCategory } = useCustomCategories();
+  const [newCategoryOpen, setNewCategoryOpen] = useState(false);
+  const [newCategoryName, setNewCategoryName] = useState("");
+
+  const expenseOptions = [...EXPENSE_CATEGORIES, ...customCategories];
+  if (type === "expense" && category && !expenseOptions.includes(category)) {
+    expenseOptions.push(category);
+  }
 
   useEffect(() => {
     if (transaction) {
@@ -107,6 +116,28 @@ export function TransactionForm({
     setDate(new Date().toISOString().slice(0, 10));
     setStatus("paid");
     setKind("direta");
+  }
+
+  function handleAddCategory() {
+    const created = addCategory(newCategoryName);
+    if (!created) {
+      const trimmed = newCategoryName.trim();
+      const existing = expenseOptions.find(
+        (c) => c.localeCompare(trimmed, "pt-BR", { sensitivity: "base" }) === 0,
+      );
+      if (existing) {
+        setCategory(existing);
+        setNewCategoryOpen(false);
+        setNewCategoryName("");
+        return;
+      }
+      toast.error("Nome de categoria inválido ou limite de categorias atingido.");
+      return;
+    }
+    setCategory(created);
+    setNewCategoryOpen(false);
+    setNewCategoryName("");
+    toast.success(`Categoria "${created}" criada`);
   }
 
   async function handleSubmit(e: React.FormEvent) {
@@ -257,18 +288,66 @@ export function TransactionForm({
 
             <div className="space-y-1.5">
               <Label>Categoria</Label>
-              <Select value={category} onValueChange={setCategory}>
+              <Select
+                value={category}
+                onValueChange={(v) => {
+                  if (v === "__nova__") {
+                    setNewCategoryOpen(true);
+                    return;
+                  }
+                  setCategory(v);
+                }}
+              >
                 <SelectTrigger>
                   <SelectValue placeholder="Selecione uma categoria" />
                 </SelectTrigger>
                 <SelectContent>
-                  {(type === "income" ? INCOME_CATEGORIES : EXPENSE_CATEGORIES).map((c) => (
+                  {(type === "income" ? INCOME_CATEGORIES : expenseOptions).map((c) => (
                     <SelectItem key={c} value={c}>
                       {c}
                     </SelectItem>
                   ))}
+                  {type === "expense" && (
+                    <SelectItem value="__nova__" className="text-primary font-medium">
+                      <span className="inline-flex items-center gap-1">
+                        <Tag className="h-3.5 w-3.5" />
+                        Nova categoria…
+                      </span>
+                    </SelectItem>
+                  )}
                 </SelectContent>
               </Select>
+              {type === "expense" && newCategoryOpen && (
+                <div className="flex items-center gap-2 pt-1">
+                  <Input
+                    value={newCategoryName}
+                    onChange={(e) => setNewCategoryName(e.target.value)}
+                    placeholder="Nome da nova categoria"
+                    maxLength={MAX_CATEGORY_LENGTH}
+                    autoFocus
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter") {
+                        e.preventDefault();
+                        handleAddCategory();
+                      }
+                    }}
+                  />
+                  <Button type="button" size="sm" onClick={handleAddCategory}>
+                    Adicionar
+                  </Button>
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="ghost"
+                    onClick={() => {
+                      setNewCategoryOpen(false);
+                      setNewCategoryName("");
+                    }}
+                  >
+                    Cancelar
+                  </Button>
+                </div>
+              )}
             </div>
 
             {type === "expense" && !receiptDraft && (
