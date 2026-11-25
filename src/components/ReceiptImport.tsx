@@ -56,7 +56,7 @@ export function ReceiptImport({ onRead, sharedFile, onSharedConsumed }: {
         ref={input}
         type="file"
         className="hidden"
-        aria-label="Comprovante PIX"
+        aria-label="Comprovante de pagamento"
         accept="application/pdf,image/jpeg,image/png,image/webp"
         onChange={(event) => {
           const file = event.target.files?.[0];
@@ -69,7 +69,7 @@ export function ReceiptImport({ onRead, sharedFile, onSharedConsumed }: {
         disabled={reading}
         onClick={() => input.current?.click()}
         aria-label={reading ? "Lendo comprovante" : "Importar comprovante"}
-        title="Importar comprovante PIX (PDF ou imagem, até 10 MB)"
+        title="Importar comprovante de pagamento (PDF ou imagem, até 10 MB)"
       >
         {reading ? (
           <LoaderCircle className="h-4 w-4 animate-spin motion-reduce:animate-none" />
@@ -79,7 +79,7 @@ export function ReceiptImport({ onRead, sharedFile, onSharedConsumed }: {
         <span className="hidden sm:inline">
           {reading ? "Lendo comprovante…" : "Importar comprovante"}
         </span>
-        <span className="sm:hidden">{reading ? "Lendo…" : "Importar PIX"}</span>
+        <span className="sm:hidden">{reading ? "Lendo…" : "Importar"}</span>
       </Button>
     </>
   );

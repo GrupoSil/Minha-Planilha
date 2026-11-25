@@ -21,7 +21,7 @@ const paymentDate = z
   });
 
 export const receiptResultSchema = z.object({
-  isPaidPix: z.boolean(),
+  isPaid: z.boolean(),
   amount: z.number().finite().positive().nullable(),
   date: paymentDate.nullable(),
   recipient: z.string().trim().max(200).nullable(),
@@ -31,9 +31,9 @@ export type ReceiptDraft = { description: string; amount: number | null; date: s
 
 export function receiptToDraft(input: unknown): ReceiptDraft {
   const receipt = receiptResultSchema.parse(input);
-  if (!receipt.isPaidPix) {
+  if (!receipt.isPaid) {
     throw new Error(
-      "Não foi identificado um PIX concluído. Selecione o comprovante de um pagamento realizado.",
+      "Não foi identificado um pagamento concluído. Selecione o comprovante de um pagamento realizado.",
     );
   }
   return {

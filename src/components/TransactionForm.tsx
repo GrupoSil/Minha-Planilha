@@ -181,7 +181,7 @@ export function TransactionForm({
             {isEdit
               ? "Editar lançamento"
               : receiptDraft
-                ? "Revisar despesa PIX"
+                ? "Revisar despesa do comprovante"
                 : "Novo lançamento"}
           </DialogTitle>
         </DialogHeader>
