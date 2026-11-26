@@ -1,3 +1,11 @@
+# Importação de agendamentos
+
+- [x] Aceitar comprovantes de pagamento concluído e de agendamento na leitura.
+- [x] Abrir agendamentos como "Agendada" e permitir revisar o status antes de salvar.
+- [x] Atualizar e executar os testes; conferir a revisão na tela.
+
+Verificação: 20 testes passaram. Um comprovante real de agendamento abriu em Minha conta com favorecido, valor e data preenchidos, status "Agendada" selecionado e alternância para "Paga" funcionando; o lançamento de teste não foi salvo.
+
 # Acabamento visual aprovado
 
 - [x] Aplicar fonte, cores, botões e cartões do modelo Moderno & Acolhedor sem alterar dados ou organização.

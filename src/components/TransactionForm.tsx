@@ -101,7 +101,7 @@ export function TransactionForm({
       setAmount(receiptDraft.amount === null ? "" : String(receiptDraft.amount).replace(".", ","));
       setCategory("");
       setDate(receiptDraft.date);
-      setStatus("paid");
+      setStatus(receiptDraft.status);
       setKind("indireta");
     } else {
       reset();
@@ -350,7 +350,7 @@ export function TransactionForm({
               )}
             </div>
 
-            {type === "expense" && !receiptDraft && (
+            {type === "expense" && (
               <div className="space-y-1.5">
                 <Label>Status da despesa</Label>
                 <div className="grid grid-cols-2 gap-2">

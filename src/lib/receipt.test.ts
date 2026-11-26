@@ -2,48 +2,66 @@ import { describe, expect, it } from "vitest";
 import { receiptToDraft, validateReceiptFile } from "./receipt";
 
 describe("Payment receipt extraction", () => {
-  it("preserves the payment value, date and recipient for review", () => {
+  it("preserves the paid status, value, date and recipient for review", () => {
     expect(
       receiptToDraft({
-        isPaid: true,
+        status: "paid",
         amount: 54.2,
         date: "2026-11-24",
         recipient: "Mercado Teste",
       }),
-    ).toEqual({ amount: 54.2, date: "2026-11-24", description: "Mercado Teste" });
+    ).toEqual({ amount: 54.2, date: "2026-11-24", description: "Mercado Teste", status: "paid" });
   });
-  it("does not turn scheduled or unsuccessful payments into paid expenses", () => {
+
+  it("accepts a scheduled payment and marks the expense as scheduled", () => {
+    expect(
+      receiptToDraft({
+        status: "scheduled",
+        amount: 54.2,
+        date: "2026-11-27",
+        recipient: "Energia SA",
+      }),
+    ).toEqual({ amount: 54.2, date: "2026-11-27", description: "Energia SA", status: "scheduled" });
+  });
+
+  it("rejects documents that do not prove a payment or scheduling", () => {
     expect(() =>
       receiptToDraft({
-        isPaid: false,
+        status: "not_a_payment",
         amount: 54.2,
         date: "2026-11-24",
         recipient: "Mercado Teste",
       }),
-    ).toThrow();
+    ).toThrow("Não foi identificado um pagamento ou agendamento");
   });
+
   it("leaves unreadable fields empty rather than inventing values", () => {
-    expect(receiptToDraft({ isPaid: true, amount: null, date: null, recipient: null })).toEqual({
+    expect(receiptToDraft({ status: "paid", amount: null, date: null, recipient: null })).toEqual({
       amount: null,
       date: "",
       description: "",
+      status: "paid",
     });
   });
+
   it("rejects invalid calendar dates", () => {
     expect(() =>
-      receiptToDraft({ isPaid: true, amount: 54.2, date: "2026-02-30", recipient: null }),
+      receiptToDraft({ status: "paid", amount: 54.2, date: "2026-02-30", recipient: null }),
     ).toThrow();
   });
+
   it("rejects nonpositive payment amounts", () => {
     expect(() =>
-      receiptToDraft({ isPaid: true, amount: 0, date: "2026-11-24", recipient: null }),
+      receiptToDraft({ status: "paid", amount: 0, date: "2026-11-24", recipient: null }),
     ).toThrow();
   });
+
   it("limits accepted files to receipt images and PDFs", () => {
     expect(() => validateReceiptFile({ size: 100, type: "text/html" })).toThrow();
     expect(() => validateReceiptFile({ size: 100, type: "application/pdf" })).not.toThrow();
     expect(() => validateReceiptFile({ size: 100, type: "image/png" })).not.toThrow();
   });
+
   it("rejects empty or oversized files", () => {
     expect(() => validateReceiptFile({ size: 0, type: "application/pdf" })).toThrow();
     expect(() =>
@@ -55,7 +73,7 @@ describe("Payment receipt extraction", () => {
 describe("any completed payment type", () => {
   it("accepts a paid non-PIX receipt such as a boleto", () => {
     expect(
-      receiptToDraft({ isPaid: true, amount: 120.5, date: "2026-11-25", recipient: "Energia SA" }),
-    ).toEqual({ amount: 120.5, date: "2026-11-25", description: "Energia SA" });
+      receiptToDraft({ status: "paid", amount: 120.5, date: "2026-11-25", recipient: "Energia SA" }),
+    ).toEqual({ amount: 120.5, date: "2026-11-25", description: "Energia SA", status: "paid" });
   });
 });
