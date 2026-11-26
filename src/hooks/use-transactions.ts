@@ -1,6 +1,8 @@
 import { useEffect, useState, useCallback } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/use-auth";
+import { EXPENSE_CATEGORIES } from "@/lib/expense-categories";
+export { EXPENSE_CATEGORIES } from "@/lib/expense-categories";
 
 export type TransactionType = "income" | "expense";
 export type ExpenseStatus = "paid" | "scheduled";
@@ -21,25 +23,6 @@ const STORAGE_KEY = "mpf:transactions";
 const MIGRATED_KEY = "mpf:migrated";
 
 export const INCOME_CATEGORIES = ["Salário", "Outras Receitas"];
-
-export const EXPENSE_CATEGORIES = [
-  "Recarga Celular",
-  "Cartão de Crédito",
-  "Condomínio",
-  "Plano de Saúde",
-  "Remédios",
-  "Energia Elétrica",
-  "Internet",
-  "DAS MEI",
-  "Combustível",
-  "Impostos",
-  "Compras",
-  "Manutenção",
-  "Cemitério",
-  "Apostas",
-  "Alimentação",
-  "Outras Despesas",
-];
 
 export const DEFAULT_CATEGORIES = [...INCOME_CATEGORIES, ...EXPENSE_CATEGORIES];
 

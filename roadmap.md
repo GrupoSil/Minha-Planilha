@@ -1,3 +1,10 @@
+# Melhorias profissionais e objetivas
+
+- [ ] Refinar gráfico em rosca, total central e categorias com ícones e valores completos.
+- [ ] Acrescentar categorias essenciais sem alterar lançamentos existentes.
+- [ ] Tornar a análise de IA mais direta, prática e profissional, mantendo o clique para analisar.
+- [ ] Conferir cálculos, análise real e apresentação em celular/computador.
+
 # Importação de agendamentos
 
 - [x] Aceitar comprovantes de pagamento concluído e de agendamento na leitura.

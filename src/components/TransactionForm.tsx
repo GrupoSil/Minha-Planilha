@@ -22,8 +22,9 @@ import { Plus, Tag } from "lucide-react";
 import { toast } from "sonner";
 import type { ReceiptDraft } from "@/lib/receipt";
 import { useCustomCategories, MAX_CATEGORY_LENGTH } from "@/hooks/use-custom-categories";
+import { expenseCategoryOptions } from "@/lib/expense-categories";
+import { categoryIcon } from "@/lib/category-icons";
 import {
-  EXPENSE_CATEGORIES,
   INCOME_CATEGORIES,
   type ExpenseKind,
   type ExpenseStatus,
@@ -81,10 +82,7 @@ export function TransactionForm({
   const [newCategoryOpen, setNewCategoryOpen] = useState(false);
   const [newCategoryName, setNewCategoryName] = useState("");
 
-  const expenseOptions = [...EXPENSE_CATEGORIES, ...customCategories];
-  if (type === "expense" && category && !expenseOptions.includes(category)) {
-    expenseOptions.push(category);
-  }
+  const expenseOptions = expenseCategoryOptions(customCategories, type === "expense" ? category : "");
 
   useEffect(() => {
     if (transaction) {
@@ -302,11 +300,12 @@ export function TransactionForm({
                   <SelectValue placeholder="Selecione uma categoria" />
                 </SelectTrigger>
                 <SelectContent>
-                  {(type === "income" ? INCOME_CATEGORIES : expenseOptions).map((c) => (
-                    <SelectItem key={c} value={c}>
-                      {c}
-                    </SelectItem>
-                  ))}
+                  {(type === "income" ? INCOME_CATEGORIES : expenseOptions).map((c) => {
+                    const Icon = categoryIcon(c, type);
+                    return <SelectItem key={c} value={c}>
+                      <span className="flex items-center gap-2"><Icon className="h-4 w-4 shrink-0 text-muted-foreground" /><span className="break-words">{c}</span></span>
+                    </SelectItem>;
+                  })}
                   {type === "expense" && (
                     <SelectItem value="__nova__" className="text-primary font-medium">
                       <span className="inline-flex items-center gap-1">
