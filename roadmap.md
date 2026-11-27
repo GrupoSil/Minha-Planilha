@@ -1,9 +1,11 @@
 # Melhorias profissionais e objetivas
 
-- [ ] Refinar gráfico em rosca, total central e categorias com ícones e valores completos.
-- [ ] Acrescentar categorias essenciais sem alterar lançamentos existentes.
-- [ ] Tornar a análise de IA mais direta, prática e profissional, mantendo o clique para analisar.
-- [ ] Conferir cálculos, análise real e apresentação em celular/computador.
+- [x] Refinar gráfico em rosca, total central e categorias com ícones e valores completos.
+- [x] Acrescentar categorias essenciais sem alterar lançamentos existentes.
+- [x] Tornar a análise de IA mais direta, prática e profissional, mantendo o clique para analisar.
+- [x] Conferir cálculos, análise real e apresentação em celular/computador.
+
+Verificação: 29 testes passaram; gráfico em celular/computador e temas claro/escuro conferidos na conta conectada. As seis novas categorias aparecem sem duplicatas e a análise real retorna resumo, comparações completas e ações práticas. Nenhum lançamento criado no teste.
 
 # Importação de agendamentos
 
