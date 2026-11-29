@@ -1,4 +1,9 @@
+import { useState } from "react";
 import { Button } from "@/components/ui/button";
+import {
+  AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
+  AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Pencil, Trash2, TrendingDown, TrendingUp } from "lucide-react";
 import { brl, formatDate } from "@/lib/format";
@@ -38,6 +43,7 @@ export function TransactionList<T extends TransactionListItem>({
   const accentClass = isIncome ? "text-income" : "text-expense";
   const badgeClass = isIncome ? "bg-income/12 text-income" : "bg-expense/12 text-expense";
   const Icon = isIncome ? TrendingUp : TrendingDown;
+  const [pendingDelete, setPendingDelete] = useState<T | null>(null);
 
   return (
     <Card className="flex flex-col">
@@ -71,7 +77,7 @@ export function TransactionList<T extends TransactionListItem>({
                         <Pencil className="h-4 w-4" />
                       </Button>
                     )}
-                    <Button size="icon" variant="ghost" className="-my-1 h-7 w-7 shrink-0 text-muted-foreground hover:text-destructive" onClick={() => onRemove(t.id)} aria-label="Remover lançamento">
+                    <Button size="icon" variant="ghost" className="-my-1 h-7 w-7 shrink-0 text-muted-foreground hover:text-destructive" onClick={() => setPendingDelete(t)} aria-label="Remover lançamento">
                       <Trash2 className="h-4 w-4" />
                     </Button>
                   </div>
@@ -84,7 +90,7 @@ export function TransactionList<T extends TransactionListItem>({
                         variant="ghost"
                         type="button"
                         onClick={() => onToggleStatus(t.id, isScheduled ? "paid" : "scheduled")}
-                        className={`h-auto shrink-0 rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase transition-colors ${
+                        className={`min-h-9 shrink-0 rounded-full px-3 py-1 text-xs font-semibold uppercase transition-colors ${
                           isScheduled
                             ? "bg-scheduled text-scheduled-foreground hover:bg-scheduled/80"
                             : "bg-income/15 text-income hover:bg-income/25"
@@ -101,6 +107,25 @@ export function TransactionList<T extends TransactionListItem>({
           })
         )}
       </CardContent>
+      <AlertDialog open={pendingDelete !== null} onOpenChange={(o) => !o && setPendingDelete(null)}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Excluir este lançamento?</AlertDialogTitle>
+            <AlertDialogDescription>
+              {pendingDelete ? `${pendingDelete.description} - ${brl(pendingDelete.amount)}` : ""}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancelar</AlertDialogCancel>
+            <AlertDialogAction
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+              onClick={() => { if (pendingDelete) onRemove(pendingDelete.id); setPendingDelete(null); }}
+            >
+              Excluir
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </Card>
   );
 }

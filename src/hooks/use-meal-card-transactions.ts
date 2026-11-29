@@ -83,7 +83,7 @@ export function useMealCardTransactions() {
         .single();
       if (error || !data) {
         console.error("Insert failed", error);
-        return;
+        throw new Error("Não foi possível salvar o lançamento.");
       }
       setTransactions((prev) => [rowToTransaction(data), ...prev]);
     },
@@ -97,9 +97,10 @@ export function useMealCardTransactions() {
       .eq("id", id);
     if (error) {
       console.error("Delete failed", error);
-      return;
+      return false;
     }
     setTransactions((prev) => prev.filter((t) => t.id !== id));
+    return true;
   }, []);
 
   const update = useCallback(

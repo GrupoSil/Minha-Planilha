@@ -175,9 +175,10 @@ export function useTransactions() {
     const { error } = await supabase.from("transactions").delete().eq("id", id);
     if (error) {
       console.error("Delete failed", error);
-      return;
+      return false;
     }
     setTransactions((prev) => prev.filter((t) => t.id !== id));
+    return true;
   }, []);
 
   const updateStatus = useCallback(async (id: string, status: ExpenseStatus) => {
