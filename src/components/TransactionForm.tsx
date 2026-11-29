@@ -1,3 +1,4 @@
+import { todaySaoPaulo } from "@/lib/format";
 import { useEffect, useState } from "react";
 import { z } from "zod";
 import { Button } from "@/components/ui/button";
@@ -74,7 +75,7 @@ export function TransactionForm({
   const [description, setDescription] = useState("");
   const [amount, setAmount] = useState("");
   const [category, setCategory] = useState("");
-  const [date, setDate] = useState(() => new Date().toISOString().slice(0, 10));
+  const [date, setDate] = useState(() => todaySaoPaulo());
   const [status, setStatus] = useState<ExpenseStatus>("paid");
   const [kind, setKind] = useState<ExpenseKind>("direta");
   const [saving, setSaving] = useState(false);
@@ -111,7 +112,7 @@ export function TransactionForm({
     setDescription("");
     setAmount("");
     setCategory("");
-    setDate(new Date().toISOString().slice(0, 10));
+    setDate(todaySaoPaulo());
     setStatus("paid");
     setKind("direta");
   }

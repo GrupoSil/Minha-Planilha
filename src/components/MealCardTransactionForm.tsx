@@ -1,3 +1,4 @@
+import { todaySaoPaulo } from "@/lib/format";
 import { useEffect, useState } from "react";
 import { z } from "zod";
 import { Button } from "@/components/ui/button";
@@ -45,7 +46,7 @@ export function MealCardTransactionForm({
   const [type, setType] = useState<MealCardTransactionType>("expense");
   const [description, setDescription] = useState("");
   const [amount, setAmount] = useState("");
-  const [date, setDate] = useState(() => new Date().toISOString().slice(0, 10));
+  const [date, setDate] = useState(() => todaySaoPaulo());
 
   useEffect(() => {
     if (transaction) {
@@ -62,7 +63,7 @@ export function MealCardTransactionForm({
     setType("expense");
     setDescription("");
     setAmount("");
-    setDate(new Date().toISOString().slice(0, 10));
+    setDate(todaySaoPaulo());
   }
 
   function handleSubmit(e: React.FormEvent) {

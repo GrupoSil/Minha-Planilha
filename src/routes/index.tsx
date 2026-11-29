@@ -20,6 +20,7 @@ import { NotificationToggle } from "@/components/NotificationToggle";
 import { TotalSummary } from "@/components/TotalSummary";
 import { FinancialInsights } from "@/components/FinancialInsights";
 import { brl, monthLabel } from "@/lib/format";
+import { computeBalances, sumAmounts } from "@/lib/balance";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -115,11 +116,6 @@ function Dashboard({ transactions, add, remove, update, updateStatus, userEmail,
     [transactions, year, month],
   );
 
-  const monthStart = useMemo(
-    () => new Date(year, month, 1).toISOString().slice(0, 10),
-    [year, month],
-  );
-
   const incomes = monthTx
     .filter((t) => t.type === "income")
     .sort((a, b) => a.date.localeCompare(b.date));
@@ -128,37 +124,14 @@ function Dashboard({ transactions, add, remove, update, updateStatus, userEmail,
     .sort((a, b) => a.date.localeCompare(b.date));
   const directExpenses = expenses.filter((t) => (t.kind ?? "direta") === "direta");
   const indirectExpenses = expenses.filter((t) => t.kind === "indireta");
-  const totalIncome = incomes.reduce((s, t) => s + t.amount, 0);
+  const totalIncome = sumAmounts(incomes);
+  const totalDirectExpense = sumAmounts(directExpenses);
+  const totalIndirectExpense = sumAmounts(indirectExpenses);
 
-  const totalDirectExpense = directExpenses.reduce((s, t) => s + t.amount, 0);
-  const totalIndirectExpense = indirectExpenses.reduce((s, t) => s + t.amount, 0);
-
-  const previousBalance = useMemo(
-    () =>
-      transactions
-        .filter((t) => t.date < monthStart)
-        .reduce((s, t) => s + (t.type === "income" ? t.amount : -t.amount), 0),
-    [transactions, monthStart],
+  const { previousBalance, currentBalance, futureBalance, totalIncomeAll, totalExpenseAll } = useMemo(
+    () => computeBalances(transactions, year, month),
+    [transactions, year, month],
   );
-
-  const monthPaidNet = monthTx.reduce((s, t) => {
-    if (t.type === "income") return s + t.amount;
-    if (t.status !== "scheduled") return s - t.amount;
-    return s;
-  }, 0);
-  const monthFullNet = monthTx.reduce(
-    (s, t) => (t.type === "income" ? s + t.amount : s - t.amount),
-    0,
-  );
-  const currentBalance = previousBalance + monthPaidNet;
-  const futureBalance = previousBalance + monthFullNet;
-
-  const totalIncomeAll = transactions
-    .filter((t) => t.type === "income")
-    .reduce((s, t) => s + t.amount, 0);
-  const totalExpenseAll = transactions
-    .filter((t) => t.type === "expense")
-    .reduce((s, t) => s + t.amount, 0);
 
   function exportCsv() {
     const header = ["Data", "Tipo", "Descrição", "Categoria", "Status", "Valor"];

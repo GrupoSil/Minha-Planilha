@@ -1,3 +1,4 @@
+import { todaySaoPaulo } from "@/lib/format";
 import { useEffect, useState, useCallback } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/use-auth";
@@ -57,7 +58,7 @@ export function useTransactions() {
   const [loading, setLoading] = useState(true);
 
   const fetchAll = useCallback(async (uid: string) => {
-    const today = new Date().toISOString().slice(0, 10);
+    const today = todaySaoPaulo();
     // Auto-promove despesas agendadas cuja data já chegou
     await supabase
       .from("transactions")
@@ -67,16 +68,26 @@ export function useTransactions() {
       .eq("status", "scheduled")
       .lte("date", today);
 
-    const { data, error } = await supabase
-      .from("transactions")
-      .select("id, type, description, amount, category, date, status, expense_kind")
-      .eq("user_id", uid)
-      .order("date", { ascending: false });
+    const PAGE = 1000;
+    const data: Parameters<typeof rowToTransaction>[0][] = [];
+    let error: unknown = null;
+    for (let from = 0; ; from += PAGE) {
+      const res = await supabase
+        .from("transactions")
+        .select("id, type, description, amount, category, date, status, expense_kind")
+        .eq("user_id", uid)
+        .order("date", { ascending: false })
+        .order("id", { ascending: true })
+        .range(from, from + PAGE - 1);
+      if (res.error) { error = res.error; break; }
+      data.push(...(res.data ?? []));
+      if (!res.data || res.data.length < PAGE) break;
+    }
     if (error) {
       console.error("Failed to load transactions", error);
       return;
     }
-    setTransactions((data ?? []).map(rowToTransaction));
+    setTransactions(data.map(rowToTransaction));
   }, []);
 
   // Migrate localStorage data on first login
