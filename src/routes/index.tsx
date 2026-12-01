@@ -1,3 +1,4 @@
+import { buildCsv, csvAmount, downloadCsv } from "@/lib/csv";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
@@ -183,24 +184,19 @@ function Dashboard({ transactions, add, addMany, remove, update, updateStatus, u
     }
   }
 
-  function exportCsv() {
-    const header = ["Data", "Tipo", "Descrição", "Categoria", "Status", "Valor"];
-    const rows = monthTx.map((t) => [
+  function exportCsv(all: boolean) {
+    const header = ["Data", "Tipo", "Descrição", "Categoria", "Tipo de despesa", "Status", "Valor"];
+    const list = [...(all ? transactions : monthTx)].sort((x, y) => x.date.localeCompare(y.date));
+    const rows = list.map((t) => [
       t.date,
       t.type === "income" ? "Receita" : "Despesa",
-      `"${t.description.replace(/"/g, '""')}"`,
+      t.description,
       t.category,
+      t.type === "expense" ? (t.kind === "indireta" ? "Variável" : "Fixa") : "",
       t.type === "expense" ? (t.status === "scheduled" ? "Agendada" : "Paga") : "",
-      t.amount.toFixed(2).replace(".", ","),
+      csvAmount(t.amount),
     ]);
-    const csv = [header, ...rows].map((r) => r.join(";")).join("\n");
-    const blob = new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8;" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = `planilha-${year}-${String(month + 1).padStart(2, "0")}.csv`;
-    a.click();
-    URL.revokeObjectURL(url);
+    downloadCsv(all ? "planilha-completa.csv" : `planilha-${year}-${String(month + 1).padStart(2, "0")}.csv`, buildCsv(header, rows));
   }
 
   return (
@@ -289,10 +285,14 @@ function Dashboard({ transactions, add, addMany, remove, update, updateStatus, u
             <span className="hidden sm:inline">Repetir fixas no próximo mês</span>
             <span className="sm:hidden">Repetir fixas</span>
           </Button>
-          <Button variant="outline" size="sm" onClick={exportCsv} disabled={monthTx.length === 0}>
+          <Button variant="outline" size="sm" onClick={() => exportCsv(false)} disabled={monthTx.length === 0}>
             <Download className="mr-1 h-4 w-4" />
             <span className="hidden sm:inline">Exportar CSV</span>
             <span className="sm:hidden">CSV</span>
+          </Button>
+          <Button variant="outline" size="sm" onClick={() => exportCsv(true)} disabled={transactions.length === 0} title="Exportar todos os lançamentos de todos os meses">
+            <Download className="mr-1 h-4 w-4" />
+            Exportar tudo
           </Button>
           </div>
         </div>

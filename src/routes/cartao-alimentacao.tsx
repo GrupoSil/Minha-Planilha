@@ -28,6 +28,8 @@ import { ThemeToggle } from "@/components/ThemeToggle";
 import { NotificationToggle } from "@/components/NotificationToggle";
 import { TotalSummary } from "@/components/TotalSummary";
 import { brl, monthLabel } from "@/lib/format";
+import { buildCsv, csvAmount, downloadCsv } from "@/lib/csv";
+import { Download } from "lucide-react";
 
 export const Route = createFileRoute("/cartao-alimentacao")({
   head: () => ({
@@ -205,14 +207,26 @@ function Dashboard({ transactions, add, remove, update, userEmail }: DashboardPr
       </header>
 
       <main className="mx-auto max-w-6xl space-y-5 px-3 py-5 sm:px-4 sm:py-6">
-        <MonthFilter
-          year={year}
-          month={month}
-          onChange={(y, m) => {
-            setYear(y);
-            setMonth(m);
-          }}
-        />
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <MonthFilter
+            year={year}
+            month={month}
+            onChange={(y, m) => {
+              setYear(y);
+              setMonth(m);
+            }}
+          />
+          <Button variant="outline" size="sm" disabled={transactions.length === 0} title="Exportar todos os lançamentos de todos os meses"
+            onClick={() => {
+              const rows = [...transactions].sort((a, b) => a.date.localeCompare(b.date)).map((t) => [
+                t.date, t.type === "income" ? "Receita" : "Despesa", t.description, csvAmount(t.amount),
+              ]);
+              downloadCsv("cartao-alimentacao-completo.csv", buildCsv(["Data", "Tipo", "Descrição", "Valor"], rows));
+            }}>
+            <Download className="mr-1 h-4 w-4" />
+            Exportar tudo
+          </Button>
+        </div>
 
         <div className="grid gap-3 sm:grid-cols-2">
           <Card>
