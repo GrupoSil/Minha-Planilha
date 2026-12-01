@@ -1,0 +1,1 @@
+SELECT cron.schedule('auto-pay-scheduled-daily', '30 11 * * *', $$UPDATE public.transactions SET status='paid' WHERE type='expense' AND status='scheduled' AND date <= (now() AT TIME ZONE 'America/Sao_Paulo')::date$$);

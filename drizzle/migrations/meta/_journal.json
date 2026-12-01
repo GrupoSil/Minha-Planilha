@@ -36,6 +36,13 @@
       "when": 1796149700442,
       "tag": "0004_reminder_preferences",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1796152040928,
+      "tag": "0005_auto_pay_scheduled_daily",
+      "breakpoints": true
     }
   ]
 }
