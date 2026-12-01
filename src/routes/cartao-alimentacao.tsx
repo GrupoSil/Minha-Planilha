@@ -1,3 +1,4 @@
+import { toast } from "sonner";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -19,6 +20,7 @@ import {
 import { useAuth } from "@/hooks/use-auth";
 import { supabase } from "@/integrations/supabase/client";
 import { AuthForm } from "@/components/AuthForm";
+import { ListFilters, matchesSearch } from "@/components/ListFilters";
 import { MonthFilter } from "@/components/MonthFilter";
 import { MealCardTransactionForm } from "@/components/MealCardTransactionForm";
 import { TransactionList } from "@/components/TransactionList";
@@ -89,6 +91,17 @@ function Dashboard({ transactions, add, remove, update, userEmail }: DashboardPr
   const [month, setMonth] = useState(today.getMonth());
   const [editing, setEditing] = useState<MealCardTransaction | null>(null);
   const [formOpen, setFormOpen] = useState(false);
+  const [search, setSearch] = useState("");
+
+  async function removeWithUndo(id: string) {
+    const t = transactions.find((x) => x.id === id);
+    if (!t || !(await remove(id))) { toast.error("Não foi possível excluir o lançamento."); return; }
+    const { id: _id, ...rest } = t;
+    toast.success("Lançamento excluído", {
+      duration: 6000,
+      action: { label: "Desfazer", onClick: () => { add(rest).catch(() => toast.error("Não foi possível desfazer.")); } },
+    });
+  }
 
   const monthStart = useMemo(
     () => new Date(year, month, 1).toISOString().slice(0, 10),
@@ -264,21 +277,23 @@ function Dashboard({ transactions, add, remove, update, userEmail }: DashboardPr
           </Card>
         </div>
 
+        <ListFilters search={search} onSearch={setSearch} />
+
         <div className="grid gap-4 md:grid-cols-2">
           <TransactionList
             title="Receitas"
             variant="income"
-            items={incomes}
+            items={incomes.filter((t) => matchesSearch(t.description, search))}
             total={totalIncome}
-            onRemove={remove}
+            onRemove={removeWithUndo}
             onEdit={setEditing}
           />
           <TransactionList
             title="Despesas"
             variant="expense"
-            items={expenses}
+            items={expenses.filter((t) => matchesSearch(t.description, search))}
             total={totalExpense}
-            onRemove={remove}
+            onRemove={removeWithUndo}
             onEdit={setEditing}
           />
         </div>

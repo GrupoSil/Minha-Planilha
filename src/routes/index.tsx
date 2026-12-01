@@ -17,6 +17,7 @@ import type { ReceiptDraft } from "@/lib/receipt";
 import { TransactionList } from "@/components/TransactionList";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { NotificationToggle } from "@/components/NotificationToggle";
+import { ListFilters, ALL_CATEGORIES, matchesSearch } from "@/components/ListFilters";
 import { TotalSummary } from "@/components/TotalSummary";
 import { FinancialInsights } from "@/components/FinancialInsights";
 import { brl, monthLabel } from "@/lib/format";
@@ -106,6 +107,18 @@ function Dashboard({ transactions, add, remove, update, updateStatus, userEmail,
   const [editingTransaction, setEditingTransaction] = useState<Transaction | null>(null);
   const [formOpen, setFormOpen] = useState(false);
   const [receiptDraft, setReceiptDraft] = useState<ReceiptDraft | null>(null);
+  const [search, setSearch] = useState("");
+  const [categoryFilter, setCategoryFilter] = useState(ALL_CATEGORIES);
+
+  async function removeWithUndo(id: string) {
+    const t = transactions.find((x) => x.id === id);
+    if (!t || !(await remove(id))) { toast.error("Não foi possível excluir o lançamento."); return; }
+    const { id: _id, ...rest } = t;
+    toast.success("Lançamento excluído", {
+      duration: 6000,
+      action: { label: "Desfazer", onClick: () => { add(rest).catch(() => toast.error("Não foi possível desfazer.")); } },
+    });
+  }
 
   const monthTx = useMemo(
     () =>
@@ -125,6 +138,9 @@ function Dashboard({ transactions, add, remove, update, updateStatus, userEmail,
   const directExpenses = expenses.filter((t) => (t.kind ?? "direta") === "direta");
   const indirectExpenses = expenses.filter((t) => t.kind === "indireta");
   const totalIncome = sumAmounts(incomes);
+  const monthCategories = [...new Set(monthTx.map((t) => t.category))].sort((a, b) => a.localeCompare(b, "pt-BR"));
+  const visible = <T extends Transaction>(list: T[]) =>
+    list.filter((t) => matchesSearch(t.description, search) && (categoryFilter === ALL_CATEGORIES || t.category === categoryFilter));
   const totalDirectExpense = sumAmounts(directExpenses);
   const totalIndirectExpense = sumAmounts(indirectExpenses);
 
@@ -242,33 +258,35 @@ function Dashboard({ transactions, add, remove, update, updateStatus, userEmail,
           </div>
         </div>
 
+        <ListFilters search={search} onSearch={setSearch} category={categoryFilter} onCategory={setCategoryFilter} categories={monthCategories} />
+
         <BalanceCards previous={previousBalance} current={currentBalance} />
 
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
           <TransactionList
             title="Receitas"
             variant="income"
-            items={incomes}
+            items={visible(incomes)}
             total={totalIncome}
-            onRemove={remove}
+            onRemove={removeWithUndo}
             onEdit={setEditingTransaction}
           />
           <div className="space-y-4">
             <TransactionList
               title="Despesas Fixas"
               variant="expense"
-              items={directExpenses}
+              items={visible(directExpenses)}
               total={totalDirectExpense}
-              onRemove={remove}
+              onRemove={removeWithUndo}
               onToggleStatus={updateStatus}
               onEdit={setEditingTransaction}
             />
             <TransactionList
               title="Despesas Variáveis"
               variant="expense"
-              items={indirectExpenses}
+              items={visible(indirectExpenses)}
               total={totalIndirectExpense}
-              onRemove={remove}
+              onRemove={removeWithUndo}
               onToggleStatus={updateStatus}
               onEdit={setEditingTransaction}
             />
