@@ -30,6 +30,7 @@ import { TotalSummary } from "@/components/TotalSummary";
 import { brl, monthLabel } from "@/lib/format";
 import { buildCsv, csvAmount, downloadCsv } from "@/lib/csv";
 import { Download } from "lucide-react";
+import { StatementImport } from "@/components/StatementImport";
 
 export const Route = createFileRoute("/cartao-alimentacao")({
   head: () => ({
@@ -51,7 +52,7 @@ export const Route = createFileRoute("/cartao-alimentacao")({
 
 function Page() {
   const { user, loading: authLoading } = useAuth();
-  const { transactions, add, remove, update } = useMealCardTransactions();
+  const { transactions, add, addMany, remove, update } = useMealCardTransactions();
 
   if (authLoading) {
     return (
@@ -72,6 +73,7 @@ function Page() {
     <Dashboard
       transactions={transactions}
       add={add}
+      addMany={addMany}
       remove={remove}
       update={update}
       userEmail={user.email ?? ""}
@@ -82,12 +84,13 @@ function Page() {
 interface DashboardProps {
   transactions: MealCardTransaction[];
   add: ReturnType<typeof useMealCardTransactions>["add"];
+  addMany: ReturnType<typeof useMealCardTransactions>["addMany"];
   remove: ReturnType<typeof useMealCardTransactions>["remove"];
   update: ReturnType<typeof useMealCardTransactions>["update"];
   userEmail: string;
 }
 
-function Dashboard({ transactions, add, remove, update, userEmail }: DashboardProps) {
+function Dashboard({ transactions, add, addMany, remove, update, userEmail }: DashboardProps) {
   const today = new Date();
   const [year, setYear] = useState(today.getFullYear());
   const [month, setMonth] = useState(today.getMonth());
@@ -216,6 +219,9 @@ function Dashboard({ transactions, add, remove, update, userEmail }: DashboardPr
               setMonth(m);
             }}
           />
+          <div className="flex flex-wrap items-center gap-2">
+          <StatementImport module="meal" existing={transactions} expenseCategories={[]} incomeCategories={[]}
+            onSave={(recs) => addMany(recs as Omit<MealCardTransaction, "id">[])} />
           <Button variant="outline" size="sm" disabled={transactions.length === 0} title="Exportar todos os lançamentos de todos os meses"
             onClick={() => {
               const rows = [...transactions].sort((a, b) => a.date.localeCompare(b.date)).map((t) => [
@@ -226,6 +232,7 @@ function Dashboard({ transactions, add, remove, update, userEmail }: DashboardPr
             <Download className="mr-1 h-4 w-4" />
             Exportar tudo
           </Button>
+          </div>
         </div>
 
         <div className="grid gap-3 sm:grid-cols-2">

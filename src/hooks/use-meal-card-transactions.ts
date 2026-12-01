@@ -90,6 +90,23 @@ export function useMealCardTransactions() {
     [user],
   );
 
+  /** Insere vários lançamentos de uma vez (importação de planilha). */
+  const addMany = useCallback(
+    async (list: Omit<MealCardTransaction, "id">[]) => {
+      if (!user) throw new Error("Entre na sua conta para salvar.");
+      const { data, error } = await supabase
+        .from("meal_card_transactions")
+        .insert(list.map((t) => ({ user_id: user.id, type: t.type, description: t.description, amount: t.amount, date: t.date })))
+        .select("id, type, description, amount, date");
+      if (error || !data) {
+        console.error("Insert failed", error);
+        throw new Error("Não foi possível salvar os lançamentos.");
+      }
+      setTransactions((prev) => [...data.map(rowToTransaction), ...prev]);
+    },
+    [user],
+  );
+
   const remove = useCallback(async (id: string) => {
     const { error } = await supabase
       .from("meal_card_transactions")
@@ -120,5 +137,5 @@ export function useMealCardTransactions() {
     [],
   );
 
-  return { transactions, add, remove, update, loading };
+  return { transactions, add, addMany, remove, update, loading };
 }

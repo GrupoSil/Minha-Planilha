@@ -4,8 +4,8 @@
 - [x] 4.2 Orçamento por categoria.
 - [x] 4.3 Evolução mensal.
 - [x] 4.4 Lembretes de vencimento.
-- [ ] 4.5 Exportar tudo.
-- [ ] 4.6 Importar CSV/Excel.
+- [x] 4.5 Exportar tudo.
+- [x] 4.6 Importar CSV/Excel.
 
 # Melhorias profissionais e objetivas
 

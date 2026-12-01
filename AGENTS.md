@@ -13,3 +13,4 @@
 - Due reminders: preferences live per push subscription (remind_days_before 0/1/3, notify_overdue); the 08:00 BRT job loads subs and scheduled rows in one query each, and scheduled expenses due today or earlier are auto-marked paid (client on load + 08:30 BRT pg_cron); user wants zero manual work.
 
 - CSV exports go through src/lib/csv.ts, which prefixes cells starting with = + - @ with an apostrophe to block spreadsheet formula injection.
+- Spreadsheet imports (CSV/XLSX/XLS) parse only in the browser via src/lib/statement-import.ts (tested rules) and SheetJS from the official CDN tarball (npm "xlsx" is unmaintained/vulnerable), values only, no formulas; rows are zod-validated, saved in 500-row batches with saved lines tracked so retries never duplicate.

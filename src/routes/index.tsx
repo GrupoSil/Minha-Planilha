@@ -14,6 +14,10 @@ import { BalanceCards } from "@/components/BalanceCards";
 import { MonthFilter } from "@/components/MonthFilter";
 import { TransactionForm } from "@/components/TransactionForm";
 import { ReceiptImport } from "@/components/ReceiptImport";
+import { StatementImport } from "@/components/StatementImport";
+import { useCustomCategories } from "@/hooks/use-custom-categories";
+import { expenseCategoryOptions } from "@/lib/expense-categories";
+import { INCOME_CATEGORIES } from "@/hooks/use-transactions";
 import type { ReceiptDraft } from "@/lib/receipt";
 import { TransactionList } from "@/components/TransactionList";
 import { ThemeToggle } from "@/components/ThemeToggle";
@@ -113,6 +117,7 @@ function Dashboard({ transactions, add, addMany, remove, update, updateStatus, u
   const [receiptDraft, setReceiptDraft] = useState<ReceiptDraft | null>(null);
   const [search, setSearch] = useState("");
   const [categoryFilter, setCategoryFilter] = useState(ALL_CATEGORIES);
+  const { customCategories } = useCustomCategories();
 
   async function removeWithUndo(id: string) {
     const t = transactions.find((x) => x.id === id);
@@ -280,6 +285,8 @@ function Dashboard({ transactions, add, addMany, remove, update, updateStatus, u
               setMonth(paymentDate.getMonth());
             }
           }} />
+          <StatementImport module="account" existing={transactions} expenseCategories={expenseCategoryOptions(customCategories, "")}
+            incomeCategories={INCOME_CATEGORIES} onSave={(recs) => addMany(recs as Omit<Transaction, "id">[])} />
           <Button variant="outline" size="sm" onClick={repeatFixedNextMonth} disabled={copying || directExpenses.length === 0} title="Copiar as despesas fixas deste mês para o mês seguinte">
             <CalendarPlus className="mr-1 h-4 w-4" />
             <span className="hidden sm:inline">Repetir fixas no próximo mês</span>
