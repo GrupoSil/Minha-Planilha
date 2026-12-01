@@ -12,6 +12,7 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Checkbox } from "@/components/ui/checkbox";
 import {
   Select,
   SelectContent,
@@ -55,6 +56,8 @@ const schema = z
 interface Props {
   onAdd: (t: Omit<Transaction, "id">) => void | Promise<void>;
   onEdit?: (t: Transaction) => void | Promise<void>;
+  onAddRecurring?: (t: Omit<Transaction, "id">) => void | Promise<void>;
+  onEditSeries?: (current: Transaction, next: Transaction) => void | Promise<void>;
   receiptDraft?: ReceiptDraft | null;
   transaction?: Transaction | null;
   open?: boolean;
@@ -64,6 +67,8 @@ interface Props {
 export function TransactionForm({
   onAdd,
   onEdit,
+  onAddRecurring,
+  onEditSeries,
   transaction,
   open: openProp,
   onOpenChange,
@@ -79,6 +84,8 @@ export function TransactionForm({
   const [status, setStatus] = useState<ExpenseStatus>("paid");
   const [kind, setKind] = useState<ExpenseKind>("direta");
   const [saving, setSaving] = useState(false);
+  const [repeat, setRepeat] = useState(false);
+  const [pendingEdit, setPendingEdit] = useState<Transaction | null>(null);
   const { customCategories, addCategory } = useCustomCategories();
   const [newCategoryOpen, setNewCategoryOpen] = useState(false);
   const [newCategoryName, setNewCategoryName] = useState("");
@@ -108,6 +115,8 @@ export function TransactionForm({
   }, [transaction, receiptDraft]);
 
   function reset() {
+    setRepeat(false);
+    setPendingEdit(null);
     setType("expense");
     setDescription("");
     setAmount("");
@@ -139,6 +148,23 @@ export function TransactionForm({
     toast.success(`Categoria "${created}" criada`);
   }
 
+  async function save(run: () => void | Promise<void>, ok: string) {
+    setSaving(true);
+    try {
+      await run();
+      toast.success(ok);
+      setSaving(false);
+      onOpenChange?.(false);
+      if (openProp === undefined) setOpen(false);
+      reset();
+    } catch {
+      toast.error(
+        "Não foi possível salvar o lançamento. Seus dados foram mantidos; tente novamente.",
+      );
+      setSaving(false);
+    }
+  }
+
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     if (saving) return;
@@ -163,23 +189,17 @@ export function TransactionForm({
       date: parsed.data.date,
       ...(parsed.data.type === "expense" ? { status, kind } : {}),
     };
-    setSaving(true);
-    try {
-      if (isEdit && transaction && onEdit) {
-        await onEdit({ ...transaction, ...value });
-        toast.success("Lançamento atualizado");
-      } else {
-        await onAdd(value);
-        toast.success(type === "income" ? "Receita adicionada" : "Despesa adicionada");
+    if (isEdit && transaction && onEdit) {
+      const next = { ...transaction, ...value };
+      if (transaction.recurrenceGroupId && onEditSeries) {
+        setPendingEdit(next);
+        return;
       }
-      setDialogOpen(false);
-      reset();
-    } catch {
-      toast.error(
-        "Não foi possível salvar o lançamento. Seus dados foram mantidos; tente novamente.",
-      );
-    } finally {
-      setSaving(false);
+      await save(() => onEdit(next), "Lançamento atualizado");
+    } else if (repeat && onAddRecurring) {
+      await save(() => onAddRecurring(value), "Lançamentos mensais criados (12 meses)");
+    } else {
+      await save(() => onAdd(value), type === "income" ? "Receita adicionada" : "Despesa adicionada");
     }
   }
 
@@ -400,11 +420,59 @@ export function TransactionForm({
               </div>
             )}
 
-            <DialogFooter>
-              <Button type="submit" className="w-full" disabled={saving}>
-                {saving ? "Salvando…" : "Salvar"}
-              </Button>
-            </DialogFooter>
+            {!isEdit && !receiptDraft && onAddRecurring && (
+              <label className="flex items-start gap-3 rounded-md border border-border p-3">
+                <Checkbox
+                  checked={repeat}
+                  onCheckedChange={(v) => setRepeat(v === true)}
+                  aria-label="Repetir todo mês"
+                  className="mt-0.5"
+                />
+                <span className="min-w-0">
+                  <span className="block text-sm font-medium">Repetir todo mês</span>
+                  <span className="block text-[11px] text-muted-foreground">
+                    Cria 12 lançamentos mensais, a partir da data escolhida. Despesas de meses futuros entram como agendadas.
+                  </span>
+                </span>
+              </label>
+            )}
+
+            {pendingEdit && transaction ? (
+              <div className="space-y-2 rounded-md border border-primary/40 bg-muted/50 p-3">
+                <p className="text-sm font-medium">Este lançamento se repete todo mês. Aplicar a alteração em:</p>
+                <div className="grid gap-2 sm:grid-cols-2">
+                  <Button
+                    type="button"
+                    variant="outline"
+                    disabled={saving}
+                    onClick={() => save(() => onEdit!(pendingEdit), "Lançamento atualizado")}
+                  >
+                    Alterar apenas este
+                  </Button>
+                  <Button
+                    type="button"
+                    disabled={saving}
+                    onClick={() =>
+                      save(() => onEditSeries!(transaction, pendingEdit), "Este e os seguintes atualizados")
+                    }
+                  >
+                    Alterar este e os seguintes
+                  </Button>
+                </div>
+                <p className="text-[11px] text-muted-foreground">
+                  Nos seguintes mudam descrição, valor, categoria e tipo; data e status de cada um ficam como estão.
+                </p>
+                <Button type="button" variant="ghost" size="sm" onClick={() => setPendingEdit(null)}>
+                  Voltar
+                </Button>
+              </div>
+            ) : (
+              <DialogFooter>
+                <Button type="submit" className="w-full" disabled={saving}>
+                  {saving ? "Salvando…" : "Salvar"}
+                </Button>
+              </DialogFooter>
+            )}
           </fieldset>
         </form>
       </DialogContent>

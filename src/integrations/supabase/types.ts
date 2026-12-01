@@ -19,6 +19,7 @@ export type Database = {
           key: string
           value: string
         }
+        ComputedFields: never
         Insert: {
           key: string
           value: string
@@ -36,6 +37,7 @@ export type Database = {
           name: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -60,6 +62,7 @@ export type Database = {
           type: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           amount: number
           created_at?: string
@@ -89,6 +92,7 @@ export type Database = {
           p256dh: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           auth: string
           created_at?: string
@@ -116,10 +120,12 @@ export type Database = {
           description: string
           expense_kind: string | null
           id: string
+          recurrence_group_id: string | null
           status: string | null
           type: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           amount: number
           category: string
@@ -128,6 +134,7 @@ export type Database = {
           description: string
           expense_kind?: string | null
           id?: string
+          recurrence_group_id?: string | null
           status?: string | null
           type: string
           user_id: string
@@ -140,6 +147,7 @@ export type Database = {
           description?: string
           expense_kind?: string | null
           id?: string
+          recurrence_group_id?: string | null
           status?: string | null
           type?: string
           user_id?: string

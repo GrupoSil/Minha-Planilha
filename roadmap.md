@@ -1,3 +1,12 @@
+# Fase 4
+
+- [x] 4.1 Repetir todo mês (12 lançamentos, perguntar ao editar: apenas este / este e os seguintes).
+- [ ] 4.2 Orçamento por categoria — aguardando confirmação do Aurélio.
+- [ ] 4.3 Evolução mensal.
+- [ ] 4.4 Lembretes de vencimento.
+- [ ] 4.5 Exportar tudo.
+- [ ] 4.6 Importar CSV/Excel.
+
 # Melhorias profissionais e objetivas
 
 - [x] Refinar gráfico em rosca, total central e categorias com ícones e valores completos.

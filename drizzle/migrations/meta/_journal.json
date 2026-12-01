@@ -15,6 +15,13 @@
       "when": 1795953937119,
       "tag": "0001_integrity_and_custom_categories",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796148541776,
+      "tag": "0002_transactions_recurrence_group",
+      "breakpoints": true
     }
   ]
 }

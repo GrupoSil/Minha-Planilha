@@ -4,6 +4,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/use-auth";
 import { EXPENSE_CATEGORIES } from "@/lib/expense-categories";
 export { EXPENSE_CATEGORIES } from "@/lib/expense-categories";
+import { monthlyDates, occurrenceStatus } from "@/lib/recurrence";
 
 export type TransactionType = "income" | "expense";
 export type ExpenseStatus = "paid" | "scheduled";
@@ -18,6 +19,7 @@ export interface Transaction {
   date: string; // ISO yyyy-mm-dd
   status?: ExpenseStatus; // only for expenses
   kind?: ExpenseKind; // only for expenses
+  recurrenceGroupId?: string | null;
 }
 
 const STORAGE_KEY = "mpf:transactions";
@@ -36,6 +38,7 @@ function rowToTransaction(r: {
   date: string;
   status: string | null;
   expense_kind: string | null;
+  recurrence_group_id?: string | null;
 }): Transaction {
   const t: Transaction = {
     id: r.id,
@@ -44,6 +47,7 @@ function rowToTransaction(r: {
     amount: typeof r.amount === "string" ? parseFloat(r.amount) : r.amount,
     category: r.category,
     date: r.date,
+    recurrenceGroupId: r.recurrence_group_id ?? null,
   };
   if (t.type === "expense") {
     t.status = (r.status as ExpenseStatus | null) ?? "paid";
@@ -74,7 +78,7 @@ export function useTransactions() {
     for (let from = 0; ; from += PAGE) {
       const res = await supabase
         .from("transactions")
-        .select("id, type, description, amount, category, date, status, expense_kind")
+        .select("id, type, description, amount, category, date, status, expense_kind, recurrence_group_id")
         .eq("user_id", uid)
         .order("date", { ascending: false })
         .order("id", { ascending: true })
@@ -156,11 +160,12 @@ export function useTransactions() {
         date: t.date,
         status: t.type === "expense" ? (t.status ?? "paid") : null,
         expense_kind: t.type === "expense" ? (t.kind ?? "direta") : null,
+        recurrence_group_id: t.recurrenceGroupId ?? null,
       };
       const { data, error } = await supabase
         .from("transactions")
         .insert(payload)
-        .select("id, type, description, amount, category, date, status, expense_kind")
+        .select("id, type, description, amount, category, date, status, expense_kind, recurrence_group_id")
         .single();
       if (error || !data) {
         console.error("Insert failed", error);
@@ -169,6 +174,80 @@ export function useTransactions() {
       setTransactions((prev) => [rowToTransaction(data), ...prev]);
     },
     [user],
+  );
+
+  /** Cria a série de "Repetir todo mês": todas as linhas numa única inserção. */
+  const addRecurring = useCallback(
+    async (t: Omit<Transaction, "id">) => {
+      if (!user) throw new Error("Entre na sua conta para salvar.");
+      const groupId = crypto.randomUUID();
+      const today = todaySaoPaulo();
+      const rows = monthlyDates(t.date).map((date) => ({
+        user_id: user.id,
+        type: t.type,
+        description: t.description,
+        amount: t.amount,
+        category: t.category,
+        date,
+        status: t.type === "expense" ? occurrenceStatus(date, today, t.status ?? "paid") : null,
+        expense_kind: t.type === "expense" ? (t.kind ?? "direta") : null,
+        recurrence_group_id: groupId,
+      }));
+      const { data, error } = await supabase
+        .from("transactions")
+        .insert(rows)
+        .select("id, type, description, amount, category, date, status, expense_kind, recurrence_group_id");
+      if (error || !data) {
+        console.error("Insert failed", error);
+        throw new Error("Não foi possível salvar a repetição.");
+      }
+      setTransactions((prev) => [...data.map(rowToTransaction), ...prev]);
+    },
+    [user],
+  );
+
+  /** "Este e os seguintes": aplica descrição, valor, categoria e tipo; data e status mudam só no lançamento editado. */
+  const updateSeries = useCallback(
+    async (current: Transaction, next: Transaction) => {
+      if (!current.recurrenceGroupId) throw new Error("Lançamento sem repetição.");
+      await update(current.id, next);
+      const shared = {
+        type: next.type,
+        description: next.description,
+        amount: next.amount,
+        category: next.category,
+        expense_kind: next.type === "expense" ? (next.kind ?? "direta") : null,
+        ...(next.type === "income" ? { status: null } : {}),
+      };
+      const { error } = await supabase
+        .from("transactions")
+        .update(shared)
+        .eq("recurrence_group_id", current.recurrenceGroupId)
+        .gt("date", current.date)
+        .neq("id", current.id);
+      if (error) {
+        console.error("Series update failed", error);
+        throw new Error("Não foi possível atualizar os lançamentos seguintes.");
+      }
+      const groupId = current.recurrenceGroupId;
+      setTransactions((prev) =>
+        prev.map((t) =>
+          t.id !== current.id && t.recurrenceGroupId === groupId && t.date > current.date
+            ? {
+                ...t,
+                type: next.type,
+                description: next.description,
+                amount: next.amount,
+                category: next.category,
+                kind: next.type === "expense" ? (next.kind ?? "direta") : undefined,
+                status: next.type === "expense" ? (t.status ?? "scheduled") : undefined,
+              }
+            : t,
+        ),
+      );
+    },
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [],
   );
 
   const remove = useCallback(async (id: string) => {
@@ -197,7 +276,7 @@ export function useTransactions() {
 
   const update = useCallback(
     async (id: string, patch: Partial<Omit<Transaction, "id">>) => {
-      const { kind, ...rest } = patch;
+      const { kind, recurrenceGroupId: _g, ...rest } = patch;
       const dbPatch = {
         ...rest,
         ...(patch.type === "income" ? { status: null, expense_kind: null } : {}),
@@ -226,5 +305,5 @@ export function useTransactions() {
     [],
   );
 
-  return { transactions, add, remove, update, updateStatus, loading };
+  return { transactions, add, addRecurring, remove, update, updateSeries, updateStatus, loading };
 }

@@ -69,7 +69,7 @@ function Home() {
     toast.error(sharedError);
     setSharedError(null);
   }, [authLoading, sharedError]);
-  const { transactions, add, remove, update, updateStatus } = useTransactions();
+  const { transactions, add, addRecurring, remove, update, updateSeries, updateStatus } = useTransactions();
 
   if (authLoading) {
     return (
@@ -86,7 +86,7 @@ function Home() {
       </>
     );
   }
-  return <Dashboard transactions={transactions} add={add} remove={remove} update={update} updateStatus={updateStatus} userEmail={user.email ?? ""} sharedFile={sharedFile} onSharedConsumed={() => setSharedFile(null)} />;
+  return <Dashboard transactions={transactions} add={add} addRecurring={addRecurring} updateSeries={updateSeries} remove={remove} update={update} updateStatus={updateStatus} userEmail={user.email ?? ""} sharedFile={sharedFile} onSharedConsumed={() => setSharedFile(null)} />;
 }
 
 interface DashboardProps {
@@ -94,13 +94,15 @@ interface DashboardProps {
   add: ReturnType<typeof useTransactions>["add"];
   remove: ReturnType<typeof useTransactions>["remove"];
   update: ReturnType<typeof useTransactions>["update"];
+  addRecurring: ReturnType<typeof useTransactions>["addRecurring"];
+  updateSeries: ReturnType<typeof useTransactions>["updateSeries"];
   updateStatus: ReturnType<typeof useTransactions>["updateStatus"];
   userEmail: string;
   sharedFile: File | null;
   onSharedConsumed: () => void;
 }
 
-function Dashboard({ transactions, add, remove, update, updateStatus, userEmail, sharedFile, onSharedConsumed }: DashboardProps) {
+function Dashboard({ transactions, add, addRecurring, updateSeries, remove, update, updateStatus, userEmail, sharedFile, onSharedConsumed }: DashboardProps) {
   const today = new Date();
   const [year, setYear] = useState(today.getFullYear());
   const [month, setMonth] = useState(today.getMonth());
@@ -195,6 +197,8 @@ function Dashboard({ transactions, add, remove, update, updateStatus, userEmail,
               transaction={editingTransaction}
               receiptDraft={receiptDraft}
               onEdit={async (t) => { await update(t.id, t); setEditingTransaction(null); setFormOpen(false); }}
+              onAddRecurring={addRecurring}
+              onEditSeries={async (cur, next) => { await updateSeries(cur, next); setEditingTransaction(null); setFormOpen(false); }}
               open={formOpen || !!editingTransaction}
               onOpenChange={(open) => {
                 setFormOpen(open);

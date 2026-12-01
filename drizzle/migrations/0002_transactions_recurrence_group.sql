@@ -1,0 +1,2 @@
+ALTER TABLE public.transactions ADD COLUMN IF NOT EXISTS recurrence_group_id uuid;
+CREATE INDEX IF NOT EXISTS transactions_user_recurrence_idx ON public.transactions (user_id, recurrence_group_id, date) WHERE recurrence_group_id IS NOT NULL;
