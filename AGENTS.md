@@ -10,3 +10,4 @@
 - Deletions require confirmation and offer a 6-second undo that recreates the row; search/category filters affect only list display, never totals or balances.
 - Recurring bills use a user-clicked "repeat fixed expenses next month" copy (scheduled, skipping same description+category already there) instead of auto-generated series; recurrence_group_id stays unused. The user prefers reviewing each month manually.
 - Category budgets live in category_budgets (RLS by owner, unique per user+category); alert levels come from cent-based budgetProgress in src/lib/budget.ts (>80% warning, >=100% over) so the rule is tested in one place.
+- Due reminders: preferences live per push subscription (remind_days_before 0/1/3, notify_overdue); the 08:00 BRT job loads subs and scheduled rows in one query each, and auto-mark-as-paid runs at 08:30 BRT (client promotes only past dates) so same-day reminders still find scheduled rows.

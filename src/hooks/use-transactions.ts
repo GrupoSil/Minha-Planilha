@@ -62,14 +62,14 @@ export function useTransactions() {
 
   const fetchAll = useCallback(async (uid: string) => {
     const today = todaySaoPaulo();
-    // Auto-promove despesas agendadas cuja data já chegou
+    // Auto-promove despesas agendadas já vencidas; as do dia passam às 8h30 pela tarefa diária, depois do aviso das 8h
     await supabase
       .from("transactions")
       .update({ status: "paid" })
       .eq("user_id", uid)
       .eq("type", "expense")
       .eq("status", "scheduled")
-      .lte("date", today);
+      .lt("date", today);
 
     const PAGE = 1000;
     const data: Parameters<typeof rowToTransaction>[0][] = [];

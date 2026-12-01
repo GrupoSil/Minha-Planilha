@@ -3,7 +3,7 @@
 - [x] 4.1 Botão "Repetir fixas no próximo mês" (substituiu a repetição de 12 meses, a pedido).
 - [x] 4.2 Orçamento por categoria.
 - [x] 4.3 Evolução mensal.
-- [ ] 4.4 Lembretes de vencimento.
+- [x] 4.4 Lembretes de vencimento.
 - [ ] 4.5 Exportar tudo.
 - [ ] 4.6 Importar CSV/Excel.
 

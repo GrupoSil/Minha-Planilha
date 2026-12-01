@@ -114,7 +114,9 @@ export type Database = {
           created_at: string
           endpoint: string
           id: string
+          notify_overdue: boolean
           p256dh: string
+          remind_days_before: number
           user_id: string
         }
         ComputedFields: never
@@ -123,7 +125,9 @@ export type Database = {
           created_at?: string
           endpoint: string
           id?: string
+          notify_overdue?: boolean
           p256dh: string
+          remind_days_before?: number
           user_id: string
         }
         Update: {
@@ -131,7 +135,9 @@ export type Database = {
           created_at?: string
           endpoint?: string
           id?: string
+          notify_overdue?: boolean
           p256dh?: string
+          remind_days_before?: number
           user_id?: string
         }
         Relationships: []

@@ -1,15 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { buildPushPayload } from "@block65/webcrypto-web-push";
 import { VAPID_PUBLIC_KEY } from "@/lib/push-config";
-
-function brl(n: number) {
-  return n.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
-}
-
-function tomorrowSaoPaulo() {
-  const now = new Date(Date.now() - 3 * 3600 * 1000 + 24 * 3600 * 1000);
-  return now.toISOString().slice(0, 10);
-}
+import { todaySaoPaulo } from "@/lib/format";
+import { addDays, messagesFor, type ReminderItem } from "@/lib/reminders";
 
 export const Route = createFileRoute("/api/public/hooks/due-reminders")({
   server: {
@@ -28,38 +21,47 @@ export const Route = createFileRoute("/api/public/hooks/due-reminders")({
           return new Response("Unauthorized", { status: 401 });
         }
 
-        const due = tomorrowSaoPaulo();
-        const { data: items } = await supabaseAdmin
+        const today = todaySaoPaulo();
+        // Uma consulta para todas as inscrições, agrupadas por usuário.
+        const { data: subs } = await supabaseAdmin
+          .from("push_subscriptions")
+          .select("id, user_id, endpoint, p256dh, auth, remind_days_before, notify_overdue");
+        const byUser = new Map<string, NonNullable<typeof subs>>();
+        for (const s of subs ?? []) byUser.set(s.user_id, [...(byUser.get(s.user_id) ?? []), s]);
+        if (byUser.size === 0) return Response.json({ today, found: 0, sent: 0 });
+
+        // Uma consulta para as despesas agendadas desses usuários: vencidas e até 3 dias à frente.
+        const { data: rows } = await supabaseAdmin
           .from("transactions")
-          .select("user_id, description, category, amount")
+          .select("user_id, date, description, category, amount")
           .eq("type", "expense")
           .eq("status", "scheduled")
-          .eq("date", due);
+          .in("user_id", [...byUser.keys()])
+          .lte("date", addDays(today, 3));
+        const items: ReminderItem[] = (rows ?? []).map((r) => ({ ...r, amount: Number(r.amount) }));
 
         let sent = 0;
-        for (const t of items ?? []) {
-          const { data: subs } = await supabaseAdmin
-            .from("push_subscriptions")
-            .select("id, endpoint, p256dh, auth")
-            .eq("user_id", t.user_id);
-          const body = `Fique atento o pagamento de: ${brl(Number(t.amount))}, referente a conta: ${t.description || t.category}, vence amanhã!`;
-          for (const s of subs ?? []) {
-            try {
-              const payload = await buildPushPayload(
-                { data: { title: "Minha Planilha Financeira", body }, options: { ttl: 86400, urgency: "high" } },
-                { endpoint: s.endpoint, expirationTime: null, keys: { p256dh: s.p256dh, auth: s.auth } },
-                { subject: "mailto:avisos@minhaplanilha.app", publicKey: VAPID_PUBLIC_KEY, privateKey: get("vapid_private") },
-              );
-              const res = await fetch(s.endpoint, payload);
-              if (res.status === 404 || res.status === 410) {
-                await supabaseAdmin.from("push_subscriptions").delete().eq("id", s.id);
-              } else if (res.ok) sent++;
-            } catch (e) {
-              console.error("push failed", e);
+        for (const [, list] of byUser) {
+          for (const s of list) {
+            for (const body of messagesFor(s, items, today)) {
+              try {
+                const payload = await buildPushPayload(
+                  { data: { title: "Minha Planilha Financeira", body }, options: { ttl: 86400, urgency: "high" } },
+                  { endpoint: s.endpoint, expirationTime: null, keys: { p256dh: s.p256dh, auth: s.auth } },
+                  { subject: "mailto:avisos@minhaplanilha.app", publicKey: VAPID_PUBLIC_KEY, privateKey: get("vapid_private")! },
+                );
+                const res = await fetch(s.endpoint, payload);
+                if (res.status === 404 || res.status === 410) {
+                  await supabaseAdmin.from("push_subscriptions").delete().eq("id", s.id);
+                  break;
+                } else if (res.ok) sent++;
+              } catch (e) {
+                console.error("push failed", e);
+              }
             }
           }
         }
-        return Response.json({ due, found: items?.length ?? 0, sent });
+        return Response.json({ today, found: items.length, sent });
       },
     },
   },
