@@ -1,5 +1,5 @@
-import { useMemo, useRef, useState } from "react";
-import { FileSpreadsheet, LoaderCircle, TriangleAlert } from "lucide-react";
+import { forwardRef, useImperativeHandle, useMemo, useRef, useState } from "react";
+import { LoaderCircle, TriangleAlert } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -7,7 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { readStatementFile, type Sheet } from "@/lib/statement-file";
 import {
-  BATCH_SIZE, buildRows, counts, defaultCategory, detectHeaderRow, revalidate, suggestMapping, toRecord,
+  BATCH_SIZE, buildRows, suggestModule, counts, defaultCategory, detectHeaderRow, revalidate, suggestMapping, toRecord,
   type Existing, type ImportModule, type ImportRow, type Mapping,
 } from "@/lib/statement-import";
 
@@ -26,16 +26,26 @@ const FIELDS: { key: keyof Mapping; label: string; accountOnly?: boolean }[] = [
 const STATE_LABEL: Record<ImportRow["state"], string> = { valid: "Válida", error: "Com erro", duplicate: "Duplicada", ignored: "Ignorada" };
 const selectCls = "h-8 w-full rounded-md border border-input bg-background px-2 text-sm";
 
-export function StatementImport({ module, existing, expenseCategories, incomeCategories, onSave }: {
-  module: ImportModule;
+export interface ImportTarget {
   existing: Existing[];
   expenseCategories: string[];
   incomeCategories: string[];
   onSave: (records: ImportRecord[]) => Promise<void>;
-}) {
+}
+export interface StatementImportHandle { pick: () => void }
+const MODULE_LABEL: Record<ImportModule, string> = { account: "Minha conta", meal: "Cartão Alimentação" };
+
+export const StatementImport = forwardRef<StatementImportHandle, {
+  defaultModule: ImportModule;
+  targets: Record<ImportModule, ImportTarget>;
+  onBusy?: (busy: boolean) => void;
+}>(function StatementImport({ defaultModule, targets, onBusy }, ref) {
   const input = useRef<HTMLInputElement>(null);
   const [open, setOpen] = useState(false);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoadingState] = useState(false);
+  const setLoading = (b: boolean) => { setLoadingState(b); onBusy?.(b); };
+  const [module, setModule] = useState<ImportModule>(defaultModule);
+  useImperativeHandle(ref, () => ({ pick: () => input.current?.click() }));
   const [fileName, setFileName] = useState("");
   const [sheets, setSheets] = useState<Sheet[]>([]);
   const [sheetIdx, setSheetIdx] = useState(0);
@@ -50,22 +60,23 @@ export function StatementImport({ module, existing, expenseCategories, incomeCat
   const isAccount = module === "account";
   const sheetRows = sheets[sheetIdx]?.rows ?? [];
   const header = sheetRows[headerIdx] ?? [];
-  const opts = { module, existing, expenseCategories, incomeCategories };
+  const target = targets[module];
 
-  function rebuild(r: string[][], h: number, m: Mapping) {
-    const res = buildRows(r, h, m, opts);
+  function rebuild(r: string[][], h: number, m: Mapping, mod: ImportModule = module) {
+    const t = targets[mod];
+    const res = buildRows(r, h, m, { module: mod, existing: t.existing, expenseCategories: t.expenseCategories, incomeCategories: t.incomeCategories });
     setRows(res.rows);
     setFileRepeats(res.fileRepeats);
     setSavedLines(new Set());
     setSummary(null);
   }
-  function loadSheet(all: Sheet[], idx: number) {
+  function loadSheet(all: Sheet[], idx: number, mod: ImportModule = module) {
     const r = all[idx]?.rows ?? [];
     const h = detectHeaderRow(r);
     const m = suggestMapping(r[h] ?? []);
-    if (!isAccount) m.category = null;
+    if (mod !== "account") m.category = null;
     setSheetIdx(idx); setHeaderIdx(h); setMapping(m);
-    rebuild(r, h, m);
+    rebuild(r, h, m, mod);
   }
 
   async function pick(file: File) {
@@ -75,7 +86,9 @@ export function StatementImport({ module, existing, expenseCategories, incomeCat
       if (!all.length) throw new Error("O arquivo não tem abas com dados.");
       setFileName(file.name);
       setSheets(all);
-      loadSheet(all, 0);
+      const mod = suggestModule(file.name, all[0]?.rows ?? [], defaultModule);
+      setModule(mod);
+      loadSheet(all, 0, mod);
       setOpen(true);
     } catch (e) {
       toast.error(e instanceof Error ? e.message : "Não foi possível ler o arquivo.");
@@ -105,7 +118,7 @@ export function StatementImport({ module, existing, expenseCategories, incomeCat
     for (let i = 0; i < toImport.length; i += BATCH_SIZE) {
       const batch = toImport.slice(i, i + BATCH_SIZE);
       try {
-        await onSave(batch.map((r) => toRecord(r, module)));
+        await target.onSave(batch.map((r) => toRecord(r, module)));
         batch.forEach((r) => done.add(r.line));
         saved += batch.length;
       } catch {
@@ -131,11 +144,6 @@ export function StatementImport({ module, existing, expenseCategories, incomeCat
       <input ref={input} type="file" className="hidden" aria-label="Planilha de extrato"
         accept=".csv,.xlsx,.xls,text/csv,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
         onChange={(e) => { const f = e.target.files?.[0]; if (f) void pick(f); }} />
-      <Button variant="outline" size="sm" disabled={loading} onClick={() => input.current?.click()} title="Importar extrato em CSV ou Excel (até 5 MB e 2.000 linhas)">
-        {loading ? <LoaderCircle className="mr-1 h-4 w-4 animate-spin motion-reduce:animate-none" /> : <FileSpreadsheet className="mr-1 h-4 w-4" />}
-        <span className="hidden sm:inline">Importar planilha</span>
-        <span className="sm:hidden">Planilha</span>
-      </Button>
 
       <Dialog open={open} onOpenChange={(o) => { if (!saving) setOpen(o); }}>
         <DialogContent className="flex max-h-[92vh] max-w-6xl flex-col gap-3 overflow-hidden">
@@ -146,6 +154,14 @@ export function StatementImport({ module, existing, expenseCategories, incomeCat
 
           <div className="min-h-0 flex-1 space-y-3 overflow-y-auto pr-1">
             <div className="grid gap-2 sm:grid-cols-4">
+              <div className="space-y-1">
+                <Label htmlFor="imp-module">Importar para</Label>
+                <select id="imp-module" className={selectCls} value={module} disabled={savedLines.size > 0}
+                  onChange={(e) => { const mod = e.target.value as ImportModule; setModule(mod); loadSheet(sheets, sheetIdx, mod); }}>
+                  {(Object.keys(MODULE_LABEL) as ImportModule[]).map((k) => <option key={k} value={k}>{MODULE_LABEL[k]}</option>)}
+                </select>
+                <p className="text-xs text-muted-foreground">Sugerido pelo arquivo. Duplicados são conferidos neste módulo.</p>
+              </div>
               {sheets.length > 1 && (
                 <div className="space-y-1">
                   <Label htmlFor="imp-sheet">Aba</Label>
@@ -226,7 +242,7 @@ export function StatementImport({ module, existing, expenseCategories, incomeCat
                           <option value="income">Receita</option><option value="expense">Despesa</option></select></td>
                         {isAccount && <td className="p-2"><select className={`${selectCls} min-w-[150px]`} value={r.category} disabled={locked}
                           onChange={(e) => edit(i, { category: e.target.value })}>
-                          {(r.type === "income" ? incomeCategories : expenseCategories).map((o) => <option key={o}>{o}</option>)}</select></td>}
+                          {(r.type === "income" ? target.incomeCategories : target.expenseCategories).map((o) => <option key={o}>{o}</option>)}</select></td>}
                         {isAccount && <td className="p-2">{r.type === "expense" ? <select className={selectCls} value={r.status} disabled={locked}
                           onChange={(e) => edit(i, { status: e.target.value as ImportRow["status"] })}>
                           <option value="paid">Paga</option><option value="scheduled">Agendada</option></select> : "—"}</td>}
@@ -257,4 +273,4 @@ export function StatementImport({ module, existing, expenseCategories, incomeCat
       </Dialog>
     </>
   );
-}
+});

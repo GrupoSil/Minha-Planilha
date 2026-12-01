@@ -14,3 +14,4 @@
 
 - CSV exports go through src/lib/csv.ts, which prefixes cells starting with = + - @ with an apostrophe to block spreadsheet formula injection.
 - Spreadsheet imports (CSV/XLSX/XLS) parse only in the browser via src/lib/statement-import.ts (tested rules) and SheetJS from the official CDN tarball (npm "xlsx" is unmaintained/vulnerable), values only, no formulas; rows are zod-validated, saved in 500-row batches with saved lines tracked so retries never duplicate.
+- Each module header has one "Importar" and one "Exportar" dropdown (src/components/ImportExportMenus.tsx); the spreadsheet dialog suggests the destination module (suggestModule) and checks duplicates against that module, including same date+amount with a different description, to keep the UI clean and avoid re-importing manual entries.

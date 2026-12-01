@@ -1,11 +1,11 @@
 import { buildCsv, csvAmount, downloadCsv } from "@/lib/csv";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 import { SHARED_RECEIPT_ELEMENT, sharedReceiptSchema } from "@/lib/shared-receipt";
 import { Button } from "@/components/ui/button";
 import { Toaster } from "@/components/ui/sonner";
-import { CalendarPlus, Download, LogOut, UtensilsCrossed, Wallet } from "lucide-react";
+import { CalendarPlus, LogOut, UtensilsCrossed, Wallet } from "lucide-react";
 import { useTransactions, type Transaction } from "@/hooks/use-transactions";
 import { useAuth } from "@/hooks/use-auth";
 import { supabase } from "@/integrations/supabase/client";
@@ -13,8 +13,10 @@ import { AuthForm } from "@/components/AuthForm";
 import { BalanceCards } from "@/components/BalanceCards";
 import { MonthFilter } from "@/components/MonthFilter";
 import { TransactionForm } from "@/components/TransactionForm";
-import { ReceiptImport } from "@/components/ReceiptImport";
-import { StatementImport } from "@/components/StatementImport";
+import { ReceiptImport, type ReceiptImportHandle } from "@/components/ReceiptImport";
+import { ImportMenu, ExportMenu } from "@/components/ImportExportMenus";
+import { useMealCardTransactions, type MealCardTransaction } from "@/hooks/use-meal-card-transactions";
+import { StatementImport, type StatementImportHandle } from "@/components/StatementImport";
 import { useCustomCategories } from "@/hooks/use-custom-categories";
 import { expenseCategoryOptions } from "@/lib/expense-categories";
 import { INCOME_CATEGORIES } from "@/hooks/use-transactions";
@@ -118,6 +120,10 @@ function Dashboard({ transactions, add, addMany, remove, update, updateStatus, u
   const [search, setSearch] = useState("");
   const [categoryFilter, setCategoryFilter] = useState(ALL_CATEGORIES);
   const { customCategories } = useCustomCategories();
+  const meal = useMealCardTransactions();
+  const receiptRef = useRef<ReceiptImportHandle>(null);
+  const sheetRef = useRef<StatementImportHandle>(null);
+  const [importBusy, setImportBusy] = useState(false);
 
   async function removeWithUndo(id: string) {
     const t = transactions.find((x) => x.id === id);
@@ -275,7 +281,7 @@ function Dashboard({ transactions, add, addMany, remove, update, updateStatus, u
             }}
           />
           <div className="flex flex-wrap items-center gap-2">
-          <ReceiptImport sharedFile={sharedFile} onSharedConsumed={onSharedConsumed} onRead={(draft) => {
+          <ReceiptImport ref={receiptRef} onBusy={setImportBusy} sharedFile={sharedFile} onSharedConsumed={onSharedConsumed} onRead={(draft) => {
             setEditingTransaction(null);
             setReceiptDraft(draft);
             setFormOpen(true);
@@ -285,21 +291,18 @@ function Dashboard({ transactions, add, addMany, remove, update, updateStatus, u
               setMonth(paymentDate.getMonth());
             }
           }} />
-          <StatementImport module="account" existing={transactions} expenseCategories={expenseCategoryOptions(customCategories, "")}
-            incomeCategories={INCOME_CATEGORIES} onSave={(recs) => addMany(recs as Omit<Transaction, "id">[])} />
+          <StatementImport ref={sheetRef} onBusy={setImportBusy} defaultModule="account" targets={{
+            account: { existing: transactions, expenseCategories: expenseCategoryOptions(customCategories, ""), incomeCategories: INCOME_CATEGORIES,
+              onSave: (recs) => addMany(recs as Omit<Transaction, "id">[]) },
+            meal: { existing: meal.transactions, expenseCategories: [], incomeCategories: [],
+              onSave: (recs) => meal.addMany(recs as Omit<MealCardTransaction, "id">[]) },
+          }} />
+          <ImportMenu busy={importBusy} onReceipt={() => receiptRef.current?.pick()} onSpreadsheet={() => sheetRef.current?.pick()} />
+          <ExportMenu onMonth={() => exportCsv(false)} onAll={() => exportCsv(true)} monthDisabled={monthTx.length === 0} allDisabled={transactions.length === 0} />
           <Button variant="outline" size="sm" onClick={repeatFixedNextMonth} disabled={copying || directExpenses.length === 0} title="Copiar as despesas fixas deste mês para o mês seguinte">
             <CalendarPlus className="mr-1 h-4 w-4" />
             <span className="hidden sm:inline">Repetir fixas no próximo mês</span>
             <span className="sm:hidden">Repetir fixas</span>
-          </Button>
-          <Button variant="outline" size="sm" onClick={() => exportCsv(false)} disabled={monthTx.length === 0}>
-            <Download className="mr-1 h-4 w-4" />
-            <span className="hidden sm:inline">Exportar CSV</span>
-            <span className="sm:hidden">CSV</span>
-          </Button>
-          <Button variant="outline" size="sm" onClick={() => exportCsv(true)} disabled={transactions.length === 0} title="Exportar todos os lançamentos de todos os meses">
-            <Download className="mr-1 h-4 w-4" />
-            Exportar tudo
           </Button>
           </div>
         </div>

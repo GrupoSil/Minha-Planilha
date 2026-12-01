@@ -1,6 +1,6 @@
 import { toast } from "sonner";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Toaster } from "@/components/ui/sonner";
@@ -29,8 +29,11 @@ import { NotificationToggle } from "@/components/NotificationToggle";
 import { TotalSummary } from "@/components/TotalSummary";
 import { brl, monthLabel } from "@/lib/format";
 import { buildCsv, csvAmount, downloadCsv } from "@/lib/csv";
-import { Download } from "lucide-react";
-import { StatementImport } from "@/components/StatementImport";
+import { StatementImport, type StatementImportHandle } from "@/components/StatementImport";
+import { ImportMenu, ExportMenu } from "@/components/ImportExportMenus";
+import { useTransactions, INCOME_CATEGORIES, type Transaction } from "@/hooks/use-transactions";
+import { useCustomCategories } from "@/hooks/use-custom-categories";
+import { expenseCategoryOptions } from "@/lib/expense-categories";
 
 export const Route = createFileRoute("/cartao-alimentacao")({
   head: () => ({
@@ -97,6 +100,17 @@ function Dashboard({ transactions, add, addMany, remove, update, userEmail }: Da
   const [editing, setEditing] = useState<MealCardTransaction | null>(null);
   const [formOpen, setFormOpen] = useState(false);
   const [search, setSearch] = useState("");
+  const account = useTransactions();
+  const { customCategories } = useCustomCategories();
+  const sheetRef = useRef<StatementImportHandle>(null);
+  const [importBusy, setImportBusy] = useState(false);
+
+  function exportMeal(list: MealCardTransaction[], filename: string) {
+    const rows = [...list].sort((a, b) => a.date.localeCompare(b.date)).map((t) => [
+      t.date, t.type === "income" ? "Receita" : "Despesa", t.description, csvAmount(t.amount),
+    ]);
+    downloadCsv(filename, buildCsv(["Data", "Tipo", "Descrição", "Valor"], rows));
+  }
 
   async function removeWithUndo(id: string) {
     const t = transactions.find((x) => x.id === id);
@@ -220,18 +234,16 @@ function Dashboard({ transactions, add, addMany, remove, update, userEmail }: Da
             }}
           />
           <div className="flex flex-wrap items-center gap-2">
-          <StatementImport module="meal" existing={transactions} expenseCategories={[]} incomeCategories={[]}
-            onSave={(recs) => addMany(recs as Omit<MealCardTransaction, "id">[])} />
-          <Button variant="outline" size="sm" disabled={transactions.length === 0} title="Exportar todos os lançamentos de todos os meses"
-            onClick={() => {
-              const rows = [...transactions].sort((a, b) => a.date.localeCompare(b.date)).map((t) => [
-                t.date, t.type === "income" ? "Receita" : "Despesa", t.description, csvAmount(t.amount),
-              ]);
-              downloadCsv("cartao-alimentacao-completo.csv", buildCsv(["Data", "Tipo", "Descrição", "Valor"], rows));
-            }}>
-            <Download className="mr-1 h-4 w-4" />
-            Exportar tudo
-          </Button>
+          <StatementImport ref={sheetRef} onBusy={setImportBusy} defaultModule="meal" targets={{
+            account: { existing: account.transactions, expenseCategories: expenseCategoryOptions(customCategories, ""), incomeCategories: INCOME_CATEGORIES,
+              onSave: (recs) => account.addMany(recs as Omit<Transaction, "id">[]) },
+            meal: { existing: transactions, expenseCategories: [], incomeCategories: [],
+              onSave: (recs) => addMany(recs as Omit<MealCardTransaction, "id">[]) },
+          }} />
+          <ImportMenu busy={importBusy} onSpreadsheet={() => sheetRef.current?.pick()} />
+          <ExportMenu monthDisabled={monthTx.length === 0} allDisabled={transactions.length === 0}
+            onMonth={() => exportMeal(monthTx, `cartao-alimentacao-${year}-${String(month + 1).padStart(2, "0")}.csv`)}
+            onAll={() => exportMeal(transactions, "cartao-alimentacao-completo.csv")} />
           </div>
         </div>
 

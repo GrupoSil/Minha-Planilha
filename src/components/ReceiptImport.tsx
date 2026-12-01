@@ -1,18 +1,21 @@
-import { useEffect, useRef, useState } from "react";
+import { forwardRef, useEffect, useImperativeHandle, useRef, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
-import { FileUp, LoaderCircle } from "lucide-react";
 import { toast } from "sonner";
-import { Button } from "@/components/ui/button";
 import { readPixReceipt } from "@/lib/receipt.functions";
 import { validateReceiptFile, type ReceiptDraft } from "@/lib/receipt";
 
-export function ReceiptImport({ onRead, sharedFile, onSharedConsumed }: {
+export interface ReceiptImportHandle { pick: () => void }
+
+export const ReceiptImport = forwardRef<ReceiptImportHandle, {
   onRead: (draft: ReceiptDraft) => void;
   sharedFile?: File | null;
   onSharedConsumed?: () => void;
-}) {
+  onBusy?: (busy: boolean) => void;
+}>(function ReceiptImport({ onRead, sharedFile, onSharedConsumed, onBusy }, ref) {
   const input = useRef<HTMLInputElement>(null);
-  const [reading, setReading] = useState(false);
+  const [reading, setReadingState] = useState(false);
+  const setReading = (b: boolean) => { setReadingState(b); onBusy?.(b); };
+  useImperativeHandle(ref, () => ({ pick: () => input.current?.click() }));
   const readReceipt = useServerFn(readPixReceipt);
   const processedFile = useRef<File | null>(null);
 
@@ -63,24 +66,6 @@ export function ReceiptImport({ onRead, sharedFile, onSharedConsumed }: {
           if (file && !reading) void importFile(file);
         }}
       />
-      <Button
-        variant="outline"
-        size="sm"
-        disabled={reading}
-        onClick={() => input.current?.click()}
-        aria-label={reading ? "Lendo comprovante" : "Importar comprovante"}
-        title="Importar comprovante de pagamento (PDF ou imagem, até 10 MB)"
-      >
-        {reading ? (
-          <LoaderCircle className="h-4 w-4 animate-spin motion-reduce:animate-none" />
-        ) : (
-          <FileUp className="h-4 w-4" />
-        )}
-        <span className="hidden sm:inline">
-          {reading ? "Lendo comprovante…" : "Importar comprovante"}
-        </span>
-        <span className="sm:hidden">{reading ? "Lendo…" : "Importar"}</span>
-      </Button>
     </>
   );
-}
+});

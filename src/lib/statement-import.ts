@@ -73,7 +73,7 @@ export function parseBrAmount(raw: string): number | null {
 
 const HEADER_WORDS: Record<keyof Mapping, string[]> = {
   date: ["data", "dt", "date", "data lancamento", "data mov", "vencimento"],
-  description: ["descricao", "historico", "lancamento", "estabelecimento", "detalhe", "memo", "description", "favorecido"],
+  description: ["descricao", "historico", "lancamento", "estabelecimento", "detalhe", "memo", "description", "favorecido", "movimentacao", "movimento", "transacao"],
   amount: ["valor", "valor (r$)", "amount", "montante", "quantia"],
   debit: ["debito", "saida", "saidas", "debitos"],
   credit: ["credito", "entrada", "entradas", "creditos"],
@@ -147,6 +147,8 @@ export function defaultCategory(type: "income" | "expense") {
 export function buildRows(rows: Cell[][], headerIdx: number, map: Mapping, opt: BuildOptions): { rows: ImportRow[]; fileRepeats: number } {
   const header = (rows[headerIdx] ?? []).map(norm).join("|");
   const existing = new Set(opt.existing.map((e) => dupKey(e.date, e.description, e.amount)));
+  // Mesmo dia e valor com descrição diferente (lançado à mão com outro nome) também é suspeito
+  const sameDayAmount = new Map(opt.existing.map((e) => [`${e.date}|${Math.round(e.amount * 100)}`, e.description] as const));
   const seen = new Set<string>();
   let fileRepeats = 0;
   const out: ImportRow[] = [];
@@ -200,6 +202,8 @@ export function buildRows(rows: Cell[][], headerIdx: number, map: Mapping, opt: 
     const key = dupKey(date!, description, amount!);
     if (existing.has(key)) {
       out.push({ ...row, state: "duplicate", selected: false, reason: "Já existe lançamento igual neste módulo" });
+    } else if (sameDayAmount.has(`${date}|${Math.round(amount! * 100)}`)) {
+      out.push({ ...row, state: "duplicate", selected: false, reason: `Possível duplicado: mesmo dia e valor de "${sameDayAmount.get(`${date}|${Math.round(amount! * 100)}`)}". Marque se for outro lançamento` });
     } else if (seen.has(key)) {
       fileRepeats++;
       out.push({ ...row, state: "duplicate", selected: false, reason: "Repetida no arquivo. Marque se for um lançamento de verdade" });
@@ -282,4 +286,16 @@ export function parseCsv(text: string, d: string): string[][] {
   }
   if (cell || row.length) { row.push(cell); out.push(row); }
   return out;
+}
+
+const MEAL_HINTS = /\b(flash|alelo|sodexo|pluxee|ticket|caju|swile|vr|va|ben|vale|alimentacao|refeicao|beneficio)\b/;
+
+/** Sugere o módulo de destino pelo nome do arquivo e pelo conteúdo (cartões de benefício → Cartão Alimentação). */
+export function suggestModule(fileName: string, rows: Cell[][], fallback: ImportModule): ImportModule {
+  const name = norm(fileName.replace(/[_.-]+/g, " "));
+  if (MEAL_HINTS.test(name)) return "meal";
+  const text = norm(rows.slice(0, 40).map((r) => r.join(" ")).join(" "));
+  if (/(vale|cartao) (alimentacao|refeicao)|beneficio (flash|alelo|caju|vr)|\bflash\b|\balelo\b|\bpluxee\b|\bsodexo\b/.test(text)) return "meal";
+  if (/\b(pix|ted|doc|boleto|tarifa|salario|transferencia enviada)\b/.test(text)) return "account";
+  return fallback;
 }

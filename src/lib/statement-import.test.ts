@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildRows, decodeText, detectDelimiter, detectHeaderRow, parseBrAmount, parseBrDate, parseCsv, suggestMapping, toRecord, type BuildOptions } from "./statement-import";
+import { suggestModule, buildRows, decodeText, detectDelimiter, detectHeaderRow, parseBrAmount, parseBrDate, parseCsv, suggestMapping, toRecord, type BuildOptions } from "./statement-import";
 
 const opt = (module: "account" | "meal", existing: BuildOptions["existing"] = []): BuildOptions => ({
   module, existing, expenseCategories: ["Alimentação", "Outras Despesas"], incomeCategories: ["Salário", "Outras Receitas"],
@@ -92,5 +92,35 @@ describe("regras dos módulos", () => {
   it("recusa descrição acima de 200 caracteres", () => {
     const r = [["Data", "Descrição", "Valor"], ["01/03/2026", "x".repeat(201), "-1,00"]];
     expect(buildRows(r, 0, suggestMapping(r[0]!), opt("meal")).rows[0]!.state).toBe("error");
+  });
+});
+
+describe("módulo de destino", () => {
+  it("extrato Flash vai para Cartão Alimentação", () => {
+    expect(suggestModule("flash_extrato_08-2026.csv", [], "account")).toBe("meal");
+  });
+  it("extrato com PIX vai para Minha conta", () => {
+    expect(suggestModule("extrato.csv", [["01/03/2026", "PIX recebido", "10,00"]], "meal")).toBe("account");
+  });
+  it("sem pistas usa o módulo da tela", () => {
+    expect(suggestModule("planilha.csv", [["01/03/2026", "Mercado", "10,00"]], "meal")).toBe("meal");
+  });
+});
+
+describe("extrato Flash (Movimentação, -R$)", () => {
+  it("reconhece colunas e valores", () => {
+    const rows = [["Data", "Hora", "Movimentação", "Valor", "Meio de Pagamento", "Saldo"], ["28/11/2026", "15:49", "SABOR DO BOLO", "-R$ 20,00", "Cartão", "R$ 421,59"], ["27/11/2026", "16:19", "Depósito transferido", "R$ 606,67", "Depósito", "R$ 732,73"]];
+    const m = suggestMapping(rows[0]!);
+    expect(m).toMatchObject({ date: 0, description: 2, amount: 3 });
+    const { rows: out } = buildRows(rows, detectHeaderRow(rows), m, opt("meal"));
+    expect(out.map((r) => [r.type, r.amount])).toEqual([["expense", 20], ["income", 606.67]]);
+  });
+});
+
+describe("possível duplicado com outro nome", () => {
+  it("mesmo dia e valor já lançado à mão vem desmarcado", () => {
+    const rows = [["Data", "Movimentação", "Valor"], ["03/07/2026", "SUPRIMAIS SUPERMERCADO Recife BRA", "-R$ 61,29"]];
+    const { rows: out } = buildRows(rows, 0, suggestMapping(rows[0]!), opt("meal", [{ date: "2026-07-03", description: "Supermercado Suprimais Tejipió", amount: 61.29 }]));
+    expect(out[0]).toMatchObject({ state: "duplicate", selected: false });
   });
 });
