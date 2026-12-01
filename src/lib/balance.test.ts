@@ -38,3 +38,19 @@ describe("hoje em Brasília", () => {
     expect(todaySaoPaulo(new Date("2026-11-28T23:59:00-03:00"))).toBe("2026-11-28");
   });
 });
+
+import { monthlyEvolution } from "./balance";
+
+describe("monthlyEvolution", () => {
+  it("soma receitas e despesas dos últimos 6 meses, atravessando o ano", () => {
+    const evo = monthlyEvolution([
+      { type: "income", amount: 0.1, date: "2027-01-05" },
+      { type: "income", amount: 0.2, date: "2027-01-06" },
+      { type: "expense", amount: 50, date: "2026-08-10", status: "scheduled" },
+      { type: "expense", amount: 99, date: "2026-07-31" },
+    ], 2027, 0);
+    expect(evo).toHaveLength(6);
+    expect(evo[0]).toMatchObject({ year: 2026, month: 7, expense: 50 });
+    expect(evo[5]).toMatchObject({ year: 2027, month: 0, income: 0.3, expense: 0 });
+  });
+});

@@ -20,6 +20,7 @@ import { NotificationToggle } from "@/components/NotificationToggle";
 import { ListFilters, ALL_CATEGORIES, matchesSearch } from "@/components/ListFilters";
 import { TotalSummary } from "@/components/TotalSummary";
 import { FinancialInsights } from "@/components/FinancialInsights";
+import { MonthlyEvolution } from "@/components/MonthlyEvolution";
 import { brl, monthLabel } from "@/lib/format";
 import { fixedExpensesToCopy, nextMonthDate } from "@/lib/recurrence";
 import { computeBalances, sumAmounts } from "@/lib/balance";
@@ -341,6 +342,8 @@ function Dashboard({ transactions, add, addMany, remove, update, updateStatus, u
           expense={totalExpenseAll}
           future={futureBalance}
         />
+
+        <MonthlyEvolution transactions={transactions} year={year} month={month} />
 
         <FinancialInsights transactions={transactions} year={year} month={month} />
 
