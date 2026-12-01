@@ -1,7 +1,7 @@
 # Fase 4
 
-- [x] 4.1 Repetir todo mês (12 lançamentos, perguntar ao editar: apenas este / este e os seguintes).
-- [ ] 4.2 Orçamento por categoria — aguardando confirmação do Aurélio.
+- [x] 4.1 Botão "Repetir fixas no próximo mês" (substituiu a repetição de 12 meses, a pedido).
+- [x] 4.2 Orçamento por categoria.
 - [ ] 4.3 Evolução mensal.
 - [ ] 4.4 Lembretes de vencimento.
 - [ ] 4.5 Exportar tudo.

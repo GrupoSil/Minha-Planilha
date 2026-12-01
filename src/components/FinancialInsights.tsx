@@ -9,6 +9,8 @@ import { analyzeFinances } from "@/lib/financial-analysis.functions";
 import { brl, monthLabel } from "@/lib/format";
 import { categoryIcon } from "@/lib/category-icons";
 import { spendingColor } from "@/lib/expense-categories";
+import { CategoryBudget } from "@/components/CategoryBudget";
+import { useCategoryBudgets } from "@/hooks/use-category-budgets";
 
 interface Props { transactions: FinancialRow[]; year: number; month: number }
 const percentage = (value: number) => `${value.toLocaleString("pt-BR", { maximumFractionDigits: 1 })}%`;
@@ -21,6 +23,7 @@ export function FinancialInsights({ transactions, year, month }: Props) {
 
 function InsightsContent({ comparison, year, month }: { comparison: ReturnType<typeof compareMonths>; year: number; month: number }) {
   const analyze = useServerFn(analyzeFinances);
+  const { budgets, setBudget } = useCategoryBudgets();
   const [result, setResult] = useState<Awaited<ReturnType<typeof analyzeFinances>> | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
@@ -101,6 +104,7 @@ function InsightsContent({ comparison, year, month }: { comparison: ReturnType<t
                   <span className="text-right text-xs font-semibold tabular-nums sm:text-sm">{brl(c.amount)}</span>
                   <span className="text-right text-xs tabular-nums text-muted-foreground">{percentage(c.percent)}</span>
                 </Button>
+                <CategoryBudget category={c.category} spent={c.amount} limit={budgets[c.category]} onSave={setBudget} />
               </li>; })}
             </ul>
             </div>

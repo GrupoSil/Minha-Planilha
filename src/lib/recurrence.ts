@@ -23,3 +23,20 @@ export function monthlyDates(start: string, count: number = RECURRENCE_MONTHS): 
 export function occurrenceStatus<S extends string>(date: string, today: string, chosen: S): S | "scheduled" {
   return date > today ? "scheduled" : chosen;
 }
+
+export interface FixedCopyRow { type: string; kind?: string; description: string; category: string; amount: number; date: string }
+
+/** Mesma data no mês seguinte, usando o último dia quando o mês for mais curto. */
+export function nextMonthDate(date: string): string {
+  return monthlyDates(date, 2)[1];
+}
+
+/**
+ * Despesas fixas do mês para copiar no mês seguinte, pulando as que já existem lá
+ * (mesma descrição e categoria), para o botão não duplicar se for clicado duas vezes.
+ */
+export function fixedExpensesToCopy<T extends FixedCopyRow>(monthRows: T[], nextMonthRows: FixedCopyRow[]): T[] {
+  const key = (r: FixedCopyRow) => `${r.description.trim().toLocaleLowerCase("pt-BR")}|${r.category}`;
+  const existing = new Set(nextMonthRows.filter((r) => r.type === "expense").map(key));
+  return monthRows.filter((r) => r.type === "expense" && (r.kind ?? "direta") === "direta" && !existing.has(key(r)));
+}

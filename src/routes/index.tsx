@@ -4,7 +4,7 @@ import { toast } from "sonner";
 import { SHARED_RECEIPT_ELEMENT, sharedReceiptSchema } from "@/lib/shared-receipt";
 import { Button } from "@/components/ui/button";
 import { Toaster } from "@/components/ui/sonner";
-import { Download, LogOut, UtensilsCrossed, Wallet } from "lucide-react";
+import { CalendarPlus, Download, LogOut, UtensilsCrossed, Wallet } from "lucide-react";
 import { useTransactions, type Transaction } from "@/hooks/use-transactions";
 import { useAuth } from "@/hooks/use-auth";
 import { supabase } from "@/integrations/supabase/client";
@@ -21,6 +21,7 @@ import { ListFilters, ALL_CATEGORIES, matchesSearch } from "@/components/ListFil
 import { TotalSummary } from "@/components/TotalSummary";
 import { FinancialInsights } from "@/components/FinancialInsights";
 import { brl, monthLabel } from "@/lib/format";
+import { fixedExpensesToCopy, nextMonthDate } from "@/lib/recurrence";
 import { computeBalances, sumAmounts } from "@/lib/balance";
 
 export const Route = createFileRoute("/")({
@@ -69,7 +70,7 @@ function Home() {
     toast.error(sharedError);
     setSharedError(null);
   }, [authLoading, sharedError]);
-  const { transactions, add, addRecurring, remove, update, updateSeries, updateStatus } = useTransactions();
+  const { transactions, add, addMany, remove, update, updateStatus } = useTransactions();
 
   if (authLoading) {
     return (
@@ -86,7 +87,7 @@ function Home() {
       </>
     );
   }
-  return <Dashboard transactions={transactions} add={add} addRecurring={addRecurring} updateSeries={updateSeries} remove={remove} update={update} updateStatus={updateStatus} userEmail={user.email ?? ""} sharedFile={sharedFile} onSharedConsumed={() => setSharedFile(null)} />;
+  return <Dashboard transactions={transactions} add={add} addMany={addMany} remove={remove} update={update} updateStatus={updateStatus} userEmail={user.email ?? ""} sharedFile={sharedFile} onSharedConsumed={() => setSharedFile(null)} />;
 }
 
 interface DashboardProps {
@@ -94,15 +95,14 @@ interface DashboardProps {
   add: ReturnType<typeof useTransactions>["add"];
   remove: ReturnType<typeof useTransactions>["remove"];
   update: ReturnType<typeof useTransactions>["update"];
-  addRecurring: ReturnType<typeof useTransactions>["addRecurring"];
-  updateSeries: ReturnType<typeof useTransactions>["updateSeries"];
+  addMany: ReturnType<typeof useTransactions>["addMany"];
   updateStatus: ReturnType<typeof useTransactions>["updateStatus"];
   userEmail: string;
   sharedFile: File | null;
   onSharedConsumed: () => void;
 }
 
-function Dashboard({ transactions, add, addRecurring, updateSeries, remove, update, updateStatus, userEmail, sharedFile, onSharedConsumed }: DashboardProps) {
+function Dashboard({ transactions, add, addMany, remove, update, updateStatus, userEmail, sharedFile, onSharedConsumed }: DashboardProps) {
   const today = new Date();
   const [year, setYear] = useState(today.getFullYear());
   const [month, setMonth] = useState(today.getMonth());
@@ -151,6 +151,37 @@ function Dashboard({ transactions, add, addRecurring, updateSeries, remove, upda
     [transactions, year, month],
   );
 
+  const [copying, setCopying] = useState(false);
+  async function repeatFixedNextMonth() {
+    const ny = month === 11 ? year + 1 : year;
+    const nm = (month + 1) % 12;
+    const nextRows = transactions.filter((t) => {
+      const d = new Date(t.date + "T00:00:00");
+      return d.getFullYear() === ny && d.getMonth() === nm;
+    });
+    const toCopy = fixedExpensesToCopy(directExpenses, nextRows);
+    const label = monthLabel(ny, nm);
+    if (toCopy.length === 0) {
+      toast.info(directExpenses.length === 0 ? "Não há despesas fixas neste mês." : `As despesas fixas já estão em ${label}.`);
+      return;
+    }
+    if (!window.confirm(`Copiar ${toCopy.length} despesa(s) fixa(s) para ${label} como agendadas? Depois você pode editar valores e datas.`)) return;
+    setCopying(true);
+    try {
+      await addMany(toCopy.map((t) => ({
+        type: "expense" as const, description: t.description, amount: t.amount, category: t.category,
+        date: nextMonthDate(t.date), status: "scheduled" as const, kind: "direta" as const,
+      })));
+      toast.success(`${toCopy.length} despesa(s) fixa(s) copiada(s) para ${label}`, {
+        action: { label: "Ver", onClick: () => { setYear(ny); setMonth(nm); } },
+      });
+    } catch {
+      toast.error("Não foi possível copiar as despesas fixas.");
+    } finally {
+      setCopying(false);
+    }
+  }
+
   function exportCsv() {
     const header = ["Data", "Tipo", "Descrição", "Categoria", "Status", "Valor"];
     const rows = monthTx.map((t) => [
@@ -197,8 +228,6 @@ function Dashboard({ transactions, add, addRecurring, updateSeries, remove, upda
               transaction={editingTransaction}
               receiptDraft={receiptDraft}
               onEdit={async (t) => { await update(t.id, t); setEditingTransaction(null); setFormOpen(false); }}
-              onAddRecurring={addRecurring}
-              onEditSeries={async (cur, next) => { await updateSeries(cur, next); setEditingTransaction(null); setFormOpen(false); }}
               open={formOpen || !!editingTransaction}
               onOpenChange={(open) => {
                 setFormOpen(open);
@@ -254,6 +283,11 @@ function Dashboard({ transactions, add, addRecurring, updateSeries, remove, upda
               setMonth(paymentDate.getMonth());
             }
           }} />
+          <Button variant="outline" size="sm" onClick={repeatFixedNextMonth} disabled={copying || directExpenses.length === 0} title="Copiar as despesas fixas deste mês para o mês seguinte">
+            <CalendarPlus className="mr-1 h-4 w-4" />
+            <span className="hidden sm:inline">Repetir fixas no próximo mês</span>
+            <span className="sm:hidden">Repetir fixas</span>
+          </Button>
           <Button variant="outline" size="sm" onClick={exportCsv} disabled={monthTx.length === 0}>
             <Download className="mr-1 h-4 w-4" />
             <span className="hidden sm:inline">Exportar CSV</span>

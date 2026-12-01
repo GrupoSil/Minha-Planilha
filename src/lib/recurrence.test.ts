@@ -23,3 +23,24 @@ describe("occurrenceStatus", () => {
     expect(occurrenceStatus("2026-12-01", "2026-12-01", "paid")).toBe("paid");
   });
 });
+
+import { fixedExpensesToCopy, nextMonthDate } from "./recurrence";
+
+describe("repetir despesas fixas no mês seguinte", () => {
+  const rows = [
+    { type: "expense", kind: "direta", description: "Condomínio", category: "Condomínio", amount: 500, date: "2026-01-31" },
+    { type: "expense", kind: "indireta", description: "Mercado", category: "Compras", amount: 200, date: "2026-01-10" },
+    { type: "income", description: "Salário", category: "Salário", amount: 3000, date: "2026-01-05" },
+    { type: "expense", kind: "direta", description: "Internet", category: "Internet", amount: 100, date: "2026-01-15" },
+  ];
+  it("copia só as despesas fixas", () => {
+    expect(fixedExpensesToCopy(rows, []).map((r) => r.description)).toEqual(["Condomínio", "Internet"]);
+  });
+  it("não duplica as que já existem no mês seguinte", () => {
+    const next = [{ type: "expense", description: "internet", category: "Internet", amount: 110, date: "2026-02-15" }];
+    expect(fixedExpensesToCopy(rows, next).map((r) => r.description)).toEqual(["Condomínio"]);
+  });
+  it("ajusta para o último dia do mês seguinte", () => {
+    expect(nextMonthDate("2026-01-31")).toBe("2026-02-28");
+  });
+});
