@@ -3,6 +3,11 @@ import { z } from "zod";
 export const RECEIPT_MAX_BYTES = 10 * 1024 * 1024;
 export const RECEIPT_TYPES = ["image/jpeg", "image/png", "image/webp", "application/pdf"] as const;
 
+/** Credit exhaustion needs owner action, not an unchanged automatic retry. */
+export function receiptFailureRecovery(code: string): "add_credits" | "retry_later" {
+  return code === "payment_required" ? "add_credits" : "retry_later";
+}
+
 export function validateReceiptFile(file: { size: number; type: string }) {
   if (!RECEIPT_TYPES.some((type) => type === file.type)) {
     throw new Error("Selecione um comprovante em PDF, JPG, PNG ou WebP.");

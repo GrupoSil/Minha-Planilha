@@ -1,5 +1,11 @@
 # Fase 4
 
+# Erro de leitura de comprovantes
+
+- [x] Identificar a causa no app publicado: payment_required; saldo de IA disponível igual a zero.
+- [x] Atualizar a integração e substituir o aviso genérico por orientação para reposição de créditos.
+- [ ] Verificar leitura real após reposição dos créditos de IA (bloqueada pelo saldo zerado).
+
 - [x] 4.1 Botão "Repetir fixas no próximo mês" (substituiu a repetição de 12 meses, a pedido).
 - [x] 4.2 Orçamento por categoria.
 - [x] 4.3 Evolução mensal.

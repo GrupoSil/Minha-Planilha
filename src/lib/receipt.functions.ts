@@ -1,7 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { generateResponse, GatewayError } from "@lovable.dev/ai-gateway";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
-import { receiptToDraft, validateReceiptFile, RECEIPT_MAX_BYTES } from "./receipt";
+import { receiptToDraft, validateReceiptFile, RECEIPT_MAX_BYTES, receiptFailureRecovery } from "./receipt";
 import { z } from "zod";
 
 const inputSchema = z.object({
@@ -92,7 +92,17 @@ export const readPixReceipt = createServerFn({ method: "POST" })
       return receiptToDraft(JSON.parse(text));
     } catch (error) {
       if (error instanceof GatewayError) {
-        console.error("Receipt reading failed", { code: error.code });
+        console.error("Receipt reading failed", {
+          code: error.code,
+          httpStatus: error.httpStatus,
+          outcome: error.outcome,
+          ids: error.ids,
+        });
+        if (receiptFailureRecovery(error.code) === "add_credits") {
+          throw new Error(
+            "A leitura de comprovantes está sem créditos de IA. O responsável pelo app precisa repor os créditos no Lovable para liberar a leitura. Nenhum lançamento foi salvo. A importação de planilhas CSV e Excel continua disponível.",
+          );
+        }
         throw new Error(
           "A leitura automática está indisponível no momento. Tente novamente mais tarde ou faça o lançamento manual.",
         );

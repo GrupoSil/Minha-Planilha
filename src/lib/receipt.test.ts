@@ -1,5 +1,16 @@
 import { describe, expect, it } from "vitest";
-import { receiptToDraft, validateReceiptFile } from "./receipt";
+import { receiptToDraft, validateReceiptFile, receiptFailureRecovery } from "./receipt";
+
+describe("receipt failure recovery", () => {
+  it("requires credit replenishment for payment_required instead of retrying", () => {
+    expect(receiptFailureRecovery("payment_required")).toBe("add_credits");
+  });
+  it.each(["rate_limited", "network_error", "timeout", "operation_failed"])(
+    "does not mistake %s for credit exhaustion", (code) => {
+      expect(receiptFailureRecovery(code)).toBe("retry_later");
+    },
+  );
+});
 
 describe("Payment receipt extraction", () => {
   it("preserves the paid status, value, date and recipient for review", () => {
