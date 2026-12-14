@@ -24,7 +24,7 @@ const FIELDS: { key: keyof Mapping; label: string; accountOnly?: boolean }[] = [
 ];
 
 const STATE_LABEL: Record<ImportRow["state"], string> = { valid: "Válida", error: "Com erro", duplicate: "Duplicada", ignored: "Ignorada" };
-const selectCls = "h-8 w-full rounded-md border border-input bg-background px-2 text-sm";
+const selectCls = "control-inset h-8 w-full rounded-md border border-input bg-card px-2 text-sm outline-none transition-[border-color,box-shadow] focus:border-primary focus:ring-3 focus:ring-ring/20";
 
 export interface ImportTarget {
   existing: Existing[];
@@ -202,18 +202,18 @@ export const StatementImport = forwardRef<StatementImportHandle, {
 
             <div className="flex flex-wrap gap-2 text-xs">
               {[["Lidas", c.read], ["Válidas", c.valid], ["Com erro", c.error], ["Duplicadas", c.duplicate], ["Ignoradas", c.ignored]].map(([l, n]) => (
-                <span key={l} className="rounded-full bg-muted px-2.5 py-1 font-medium">{l}: {n}</span>
+                <span key={l} className="rounded-full border border-border/70 bg-muted px-2.5 py-1 font-medium shadow-control">{l}: {n}</span>
               ))}
             </div>
 
             {fileRepeats > 0 && (
-              <p className="flex items-start gap-2 rounded-md bg-amber-500/10 p-2 text-xs text-amber-700 dark:text-amber-400">
-                <TriangleAlert className="mt-0.5 h-4 w-4 shrink-0" />
+              <p className="flex items-start gap-2 rounded-md border border-warning/25 bg-warning/10 p-2 text-xs">
+                <TriangleAlert className="mt-0.5 h-4 w-4 shrink-0 text-warning" />
                 {fileRepeats} linha(s) aparecem repetidas no próprio arquivo e vieram desmarcadas. Se forem lançamentos de verdade (ex.: duas compras iguais no mesmo dia), marque-as.
               </p>
             )}
 
-            <div className="overflow-x-auto rounded-md border">
+            <div className="control-inset overflow-x-auto rounded-lg border">
               <table className="w-full min-w-[760px] text-sm">
                 <thead className="bg-muted/60 text-xs text-muted-foreground">
                   <tr>

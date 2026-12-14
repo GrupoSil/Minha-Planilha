@@ -65,7 +65,7 @@ function InsightsContent({ comparison, year, month }: { comparison: ReturnType<t
 
   return (
     <div className="min-w-0 space-y-6">
-      <section aria-labelledby="spending-title" className="border-t pt-6">
+      <section aria-labelledby="spending-title" className="surface-panel rounded-xl p-4 sm:p-6">
         <div className="flex flex-wrap items-start justify-between gap-2">
           <h2 id="spending-title" className="flex items-center gap-2 text-base font-semibold"><PieIcon className="h-5 w-5 text-primary" />Gastos por categoria</h2>
           <span className="text-sm text-muted-foreground">{monthLabel(year, month)}</span>
@@ -76,11 +76,20 @@ function InsightsContent({ comparison, year, month }: { comparison: ReturnType<t
               <ClientOnly fallback={<div className="h-[300px]" />}>
                 <ResponsiveContainer width="100%" height="100%">
                   <PieChart>
-                    <Pie data={slices} dataKey="amount" nameKey="category" innerRadius={88} outerRadius={122} startAngle={90} endAngle={-270} paddingAngle={2} cornerRadius={3} stroke="var(--background)" strokeWidth={2} isAnimationActive={false}
+                    <defs>
+                      {slices.map((c, index) => (
+                        <linearGradient key={c.category} id={`spending-slice-${index}`} x1="0%" y1="0%" x2="100%" y2="100%">
+                          <stop offset="0%" stopColor={c.fill} stopOpacity={0.72} />
+                          <stop offset="45%" stopColor={c.fill} />
+                          <stop offset="100%" stopColor={c.fill} stopOpacity={0.84} />
+                        </linearGradient>
+                      ))}
+                    </defs>
+                    <Pie data={slices} dataKey="amount" nameKey="category" innerRadius={88} outerRadius={122} startAngle={90} endAngle={-270} paddingAngle={2} cornerRadius={3} stroke="var(--background)" strokeWidth={2} isAnimationActive={false} style={{ filter: "drop-shadow(0 10px 10px var(--chart-shadow))" }}
                       onMouseEnter={(_, index) => setHovered(slices[index]?.category ?? null)}
                       onMouseLeave={() => setHovered(null)}
                       onClick={(_, index) => { const name = slices[index]?.category ?? null; setSelected(selected === name ? null : name); }}>
-                      {slices.map((c) => <Cell key={c.category} fill={c.fill} opacity={isDimmed(c.category) ? 0.35 : 1} />)}
+                      {slices.map((c, index) => <Cell key={c.category} fill={`url(#spending-slice-${index})`} opacity={isDimmed(c.category) ? 0.35 : 1} />)}
                     </Pie>
                   </PieChart>
                 </ResponsiveContainer>
@@ -100,7 +109,7 @@ function InsightsContent({ comparison, year, month }: { comparison: ReturnType<t
               {categories.map((c) => { const Icon = categoryIcon(c.category, "expense"); return <li key={c.category} className="min-w-0">
                 <Button variant="ghost" onClick={() => setSelected(selected === c.category ? null : c.category)} aria-pressed={selected === c.category}
                   className="grid h-auto min-h-12 w-full grid-cols-[minmax(0,1fr)_auto_3rem] gap-x-2 whitespace-normal rounded-md px-2 py-2 text-left font-normal shadow-none aria-pressed:bg-accent">
-                  <span className="flex min-w-0 items-center gap-2"><span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-muted"><Icon className="h-4 w-4 text-muted-foreground" /></span><span className="min-w-0 break-words text-sm">{c.category}</span><svg className="h-2 w-2 shrink-0" viewBox="0 0 12 12" aria-hidden><circle cx="6" cy="6" r="6" fill={smallNames.has(c.category) ? "var(--muted-foreground)" : spendingColor(c.category)} /></svg></span>
+                  <span className="flex min-w-0 items-center gap-2"><span className="metric-icon flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-muted"><Icon className="h-4 w-4 text-muted-foreground" /></span><span className="min-w-0 break-words text-sm">{c.category}</span><svg className="h-2 w-2 shrink-0" viewBox="0 0 12 12" aria-hidden><circle cx="6" cy="6" r="6" fill={smallNames.has(c.category) ? "var(--muted-foreground)" : spendingColor(c.category)} /></svg></span>
                   <span className="text-right text-xs font-semibold tabular-nums sm:text-sm">{brl(c.amount)}</span>
                   <span className="text-right text-xs tabular-nums text-muted-foreground">{percentage(c.percent)}</span>
                 </Button>
@@ -113,7 +122,7 @@ function InsightsContent({ comparison, year, month }: { comparison: ReturnType<t
         </>}
       </section>
 
-      <section aria-labelledby="assistant-title" className="border-t pt-6">
+      <section aria-labelledby="assistant-title" className="surface-panel rounded-xl p-4 sm:p-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h2 id="assistant-title" className="flex items-center gap-2 text-base font-semibold"><Sparkles className="h-5 w-5 text-primary" />Assistente financeira</h2>
           <Button onClick={handleAnalyze} disabled={loading || current.expenses === 0} className="max-w-full text-xs sm:text-sm">
@@ -143,7 +152,7 @@ function InsightsContent({ comparison, year, month }: { comparison: ReturnType<t
           <div className="space-y-4 border-t pt-4">
             <h3 className="text-sm font-semibold">Ações para economizar</h3>
             {result.advice.tips.map((tip, index) => <div key={index} className="flex items-start gap-3">
-              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-accent"><Lightbulb className="h-4 w-4 text-primary" /></span>
+              <span className="metric-icon flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-accent"><Lightbulb className="h-4 w-4 text-primary" /></span>
               <div className="min-w-0"><h3 className="break-words text-sm font-semibold">{tip.title}</h3><p className="mt-1 break-words text-sm leading-relaxed text-muted-foreground">{tip.text}</p></div>
             </div>)}
           </div>

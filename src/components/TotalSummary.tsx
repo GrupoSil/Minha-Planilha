@@ -17,9 +17,9 @@ export function TotalSummary({ income, expense, future }: Props) {
 
   return (
     <div className={gridCls}>
-      <Card>
+      <Card data-accent="income">
         <CardContent className="flex items-center gap-3 p-4">
-          <div className="rounded-full bg-income/10 p-2">
+          <div className="metric-icon rounded-full bg-income/10 p-2">
             <ArrowUpCircle className="h-5 w-5 text-income" />
           </div>
           <div>
@@ -28,9 +28,9 @@ export function TotalSummary({ income, expense, future }: Props) {
           </div>
         </CardContent>
       </Card>
-      <Card>
+      <Card data-accent="expense">
         <CardContent className="flex items-center gap-3 p-4">
-          <div className="rounded-full bg-expense/10 p-2">
+          <div className="metric-icon rounded-full bg-expense/10 p-2">
             <ArrowDownCircle className="h-5 w-5 text-expense" />
           </div>
           <div>
@@ -39,9 +39,9 @@ export function TotalSummary({ income, expense, future }: Props) {
           </div>
         </CardContent>
       </Card>
-      <Card className="border-primary/40">
+      <Card>
         <CardContent className="flex items-center gap-3 p-4">
-          <div className="rounded-full bg-primary/10 p-2">
+          <div className="metric-icon rounded-full bg-primary/10 p-2">
             <Scale className="h-5 w-5 text-primary" />
           </div>
           <div>
@@ -57,9 +57,9 @@ export function TotalSummary({ income, expense, future }: Props) {
         </CardContent>
       </Card>
       {hasFuture && (
-        <Card className="border-primary/40">
+        <Card>
           <CardContent className="flex items-center gap-3 p-4">
-            <div className="rounded-full bg-primary/10 p-2">
+            <div className="metric-icon rounded-full bg-primary/10 p-2">
               <CalendarClock className="h-5 w-5 text-primary" />
             </div>
             <div>

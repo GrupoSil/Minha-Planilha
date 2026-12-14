@@ -22,6 +22,11 @@
   --font-sans: "Outfit", ui-sans-serif, system-ui, sans-serif;
   --shadow-card: var(--elevation-card);
   --shadow-control: var(--elevation-control);
+  --shadow-control-hover: var(--elevation-control-hover);
+  --shadow-floating: var(--elevation-floating);
+  --color-overlay: var(--overlay);
+  --color-warning: var(--warning);
+  --color-warning-foreground: var(--warning-foreground);
   --color-scheduled: var(--scheduled);
   --color-scheduled-foreground: var(--scheduled-foreground);
   --radius-sm: calc(var(--radius) - 4px);
@@ -72,12 +77,20 @@
 
 :root {
   --radius: 0.875rem;
-  --background: oklch(0.978 0.005 190);
+  --background: oklch(0.968 0.008 190);
+  --background-deep: oklch(0.94 0.014 190);
   --foreground: oklch(0.25 0.015 190);
-  --card: oklch(1 0 0);
+  --card: oklch(0.992 0.003 190);
+  --card-highlight: oklch(1 0 0);
+  --card-deep: oklch(0.955 0.012 190);
   --card-foreground: var(--foreground);
-  --popover: oklch(1 0 0);
+  --popover: oklch(0.99 0.003 190);
+  --popover-highlight: oklch(1 0 0);
+  --popover-deep: oklch(0.95 0.014 190);
   --popover-foreground: var(--foreground);
+  --overlay: oklch(0.12 0.025 195 / 0.68);
+  --warning: oklch(0.52 0.13 70);
+  --warning-foreground: oklch(0.98 0.01 80);
   --primary: oklch(0.47 0.085 195);
   --primary-foreground: oklch(0.99 0 0);
   --secondary: oklch(0.95 0.012 190);
@@ -97,8 +110,23 @@
   --ring: var(--primary);
   --scheduled: oklch(0.93 0.025 220);
   --scheduled-foreground: oklch(0.42 0.07 220);
-  --elevation-card: 0 2px 4px oklch(0.25 0.015 190 / 0.025), 0 6px 20px oklch(0.25 0.015 190 / 0.035);
-  --elevation-control: 0 2px 3px oklch(0.25 0.015 190 / 0.06);
+  --panel-glow: oklch(0.7 0.1 185 / 0.09);
+  --panel-rim-highlight: oklch(1 0 0 / 0.96);
+  --panel-rim-mid: oklch(0.72 0.04 190 / 0.42);
+  --panel-rim-shadow: oklch(0.4 0.05 190 / 0.2);
+  --ambient-primary: oklch(0.62 0.11 185 / 0.13);
+  --ambient-secondary: oklch(0.63 0.12 255 / 0.09);
+  --income-glow: oklch(0.65 0.14 160 / 0.13);
+  --income-rim: oklch(0.72 0.13 160 / 0.48);
+  --expense-glow: oklch(0.65 0.16 15 / 0.1);
+  --expense-rim: oklch(0.72 0.15 15 / 0.4);
+  --chart-shadow: oklch(0.25 0.04 190 / 0.2);
+  --gradient-button-primary: linear-gradient(180deg, oklch(0.55 0.105 190), var(--primary) 52%, oklch(0.4 0.075 195));
+  --gradient-button-outline: linear-gradient(180deg, var(--card-highlight), var(--card) 56%, var(--card-deep));
+  --elevation-card: inset 0 1px 0 oklch(1 0 0 / 0.88), inset 0 -1px 0 oklch(0.35 0.04 190 / 0.06), 0 2px 5px oklch(0.25 0.04 190 / 0.06), 0 14px 30px oklch(0.25 0.04 190 / 0.09);
+  --elevation-control: inset 0 1px 0 oklch(1 0 0 / 0.88), inset 0 -1px 0 oklch(0.3 0.04 190 / 0.1), 0 3px 7px oklch(0.25 0.04 190 / 0.1);
+  --elevation-control-hover: inset 0 1px 0 oklch(1 0 0 / 0.95), 0 6px 14px oklch(0.25 0.05 190 / 0.15), 0 0 18px var(--panel-glow);
+  --elevation-floating: inset 0 1px 0 oklch(1 0 0 / 0.9), 0 24px 70px oklch(0.2 0.04 190 / 0.22), 0 4px 14px oklch(0.2 0.04 190 / 0.12);
   --chart-1: oklch(0.646 0.222 41.116);
   --chart-2: oklch(0.6 0.118 184.704);
   --chart-3: oklch(0.398 0.07 227.392);
@@ -131,12 +159,20 @@
 }
 
 .dark {
-  --background: oklch(0.18 0.005 190);
+  --background: oklch(0.145 0.012 190);
+  --background-deep: oklch(0.105 0.016 195);
   --foreground: oklch(0.95 0.005 190);
-  --card: oklch(0.235 0.008 190);
+  --card: oklch(0.215 0.014 190);
+  --card-highlight: oklch(0.275 0.022 190);
+  --card-deep: oklch(0.175 0.014 195);
   --card-foreground: var(--foreground);
-  --popover: oklch(0.255 0.008 190);
+  --popover: oklch(0.235 0.016 190);
+  --popover-highlight: oklch(0.295 0.025 190);
+  --popover-deep: oklch(0.175 0.016 195);
   --popover-foreground: var(--foreground);
+  --overlay: oklch(0.06 0.015 195 / 0.82);
+  --warning: oklch(0.8 0.14 80);
+  --warning-foreground: oklch(0.16 0.025 75);
   --primary: oklch(0.76 0.105 185);
   --primary-foreground: oklch(0.2 0.02 190);
   --secondary: oklch(0.29 0.01 190);
@@ -156,8 +192,23 @@
   --ring: var(--primary);
   --scheduled: oklch(0.32 0.025 220);
   --scheduled-foreground: oklch(0.8 0.065 220);
-  --elevation-card: 0 2px 4px oklch(0.08 0 0 / 0.1), 0 6px 20px oklch(0.08 0 0 / 0.14);
-  --elevation-control: 0 2px 3px oklch(0.08 0 0 / 0.14);
+  --panel-glow: oklch(0.68 0.14 185 / 0.11);
+  --panel-rim-highlight: oklch(0.82 0.09 185 / 0.38);
+  --panel-rim-mid: oklch(0.5 0.06 195 / 0.24);
+  --panel-rim-shadow: oklch(0.06 0.015 195 / 0.84);
+  --ambient-primary: oklch(0.55 0.15 185 / 0.14);
+  --ambient-secondary: oklch(0.46 0.14 255 / 0.13);
+  --income-glow: oklch(0.7 0.16 160 / 0.12);
+  --income-rim: oklch(0.8 0.14 160 / 0.4);
+  --expense-glow: oklch(0.7 0.16 15 / 0.11);
+  --expense-rim: oklch(0.78 0.14 15 / 0.36);
+  --chart-shadow: oklch(0.04 0.01 195 / 0.55);
+  --gradient-button-primary: linear-gradient(180deg, oklch(0.82 0.11 185), var(--primary) 52%, oklch(0.62 0.11 190));
+  --gradient-button-outline: linear-gradient(180deg, var(--card-highlight), var(--card) 56%, var(--card-deep));
+  --elevation-card: inset 0 1px 0 oklch(0.9 0.04 190 / 0.12), inset 0 -1px 0 oklch(0.04 0.01 195 / 0.45), 0 3px 8px oklch(0.04 0.01 195 / 0.3), 0 18px 42px oklch(0.04 0.01 195 / 0.34);
+  --elevation-control: inset 0 1px 0 oklch(0.9 0.04 190 / 0.16), inset 0 -1px 0 oklch(0.04 0.01 195 / 0.5), 0 4px 10px oklch(0.04 0.01 195 / 0.36);
+  --elevation-control-hover: inset 0 1px 0 oklch(0.95 0.03 190 / 0.2), 0 8px 20px oklch(0.04 0.01 195 / 0.48), 0 0 22px var(--panel-glow);
+  --elevation-floating: inset 0 1px 0 oklch(0.9 0.04 190 / 0.16), 0 28px 80px oklch(0.03 0.01 195 / 0.65), 0 5px 18px oklch(0.03 0.01 195 / 0.45);
   --chart-1: oklch(0.488 0.243 264.376);
   --chart-2: oklch(0.696 0.17 162.48);
   --chart-3: oklch(0.769 0.188 70.08);
@@ -189,18 +240,109 @@
   --sidebar-ring: oklch(0.551 0.027 264.364);
 }
 
+@utility surface-panel {
+  position: relative;
+  border: 1px solid transparent;
+  background:
+    radial-gradient(120% 100% at 0% 0%, var(--panel-glow), transparent 62%) padding-box,
+    linear-gradient(145deg, var(--card-highlight), var(--card) 52%, var(--card-deep)) padding-box,
+    linear-gradient(135deg, var(--panel-rim-highlight), var(--panel-rim-mid) 48%, var(--panel-rim-shadow)) border-box;
+  box-shadow: var(--elevation-card);
+}
+
+@utility floating-panel {
+  border: 1px solid transparent;
+  background:
+    radial-gradient(120% 90% at 0% 0%, var(--panel-glow), transparent 65%) padding-box,
+    linear-gradient(145deg, var(--popover-highlight), var(--popover) 55%, var(--popover-deep)) padding-box,
+    linear-gradient(135deg, var(--panel-rim-highlight), var(--panel-rim-mid) 50%, var(--panel-rim-shadow)) border-box;
+  box-shadow: var(--elevation-floating);
+  backdrop-filter: blur(22px);
+}
+
+@utility app-header {
+  border-bottom: 1px solid var(--panel-rim-mid);
+  background: linear-gradient(180deg, var(--card-highlight), var(--card) 65%, var(--card-deep));
+  box-shadow: inset 0 1px 0 var(--panel-rim-highlight), 0 12px 32px var(--panel-glow);
+}
+
+@utility brand-mark {
+  border: 1px solid transparent;
+  background:
+    radial-gradient(circle at 25% 15%, var(--panel-rim-highlight), transparent 55%) padding-box,
+    linear-gradient(145deg, var(--accent), var(--card-deep)) padding-box,
+    linear-gradient(135deg, var(--panel-rim-highlight), var(--primary), var(--panel-rim-shadow)) border-box;
+  box-shadow: inset 0 1px 0 var(--panel-rim-highlight), inset 0 -2px 4px var(--panel-rim-shadow), 0 6px 16px var(--panel-glow);
+}
+
+@utility metric-icon {
+  border: 1px solid var(--panel-rim-mid);
+  background-image: linear-gradient(145deg, var(--card-highlight), var(--card-deep));
+  box-shadow: inset 0 1px 0 var(--panel-rim-highlight), inset 0 -2px 4px var(--panel-rim-shadow), 0 5px 12px var(--panel-glow);
+}
+
+@utility control-inset {
+  background-image: linear-gradient(180deg, var(--card-deep), var(--card));
+  box-shadow: inset 0 2px 4px var(--panel-rim-shadow), inset 0 -1px 0 var(--panel-rim-highlight);
+}
+
+@utility button-primary-surface {
+  background-image: var(--gradient-button-primary);
+}
+
+@utility button-outline-surface {
+  background-image: var(--gradient-button-outline);
+}
+
+@utility nav-tab-active {
+  border: 1px solid var(--panel-rim-mid);
+  background-image: linear-gradient(180deg, var(--accent), var(--card-deep));
+  box-shadow: inset 0 1px 0 var(--panel-rim-highlight), 0 4px 12px var(--panel-glow);
+}
+
+@layer components {
+  .surface-panel[data-accent="income"] {
+    --panel-glow: var(--income-glow);
+    --panel-rim-highlight: var(--income-rim);
+  }
+
+  .surface-panel[data-accent="expense"] {
+    --panel-glow: var(--expense-glow);
+    --panel-rim-highlight: var(--expense-rim);
+  }
+}
+
 @layer base {
   * {
     border-color: var(--color-border);
   }
 
+  html {
+    background-color: var(--background-deep);
+  }
+
   body {
+    min-width: 320px;
     background-color: var(--color-background);
+    background-image:
+      radial-gradient(70rem 42rem at -10% -10%, var(--ambient-primary), transparent 65%),
+      radial-gradient(55rem 45rem at 110% 18%, var(--ambient-secondary), transparent 68%),
+      linear-gradient(180deg, var(--background), var(--background-deep));
+    background-repeat: no-repeat;
     color: var(--color-foreground);
     font-family: var(--font-sans);
     letter-spacing: 0;
     -webkit-font-smoothing: antialiased;
     font-variant-numeric: tabular-nums;
+  }
+
+  input[type="checkbox"] {
+    accent-color: var(--primary);
+  }
+
+  ::selection {
+    background-color: var(--primary);
+    color: var(--primary-foreground);
   }
 
   h1, h2, h3, h4, h5, h6 {

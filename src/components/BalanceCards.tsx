@@ -14,7 +14,7 @@ export function BalanceCards({ previous, current }: Props) {
     <div className="grid gap-3 sm:grid-cols-2">
       <Card>
         <CardContent className="flex items-center gap-3 p-4">
-          <div className="rounded-full bg-primary/10 p-2">
+          <div className="metric-icon rounded-full bg-primary/10 p-2">
             <History className="h-5 w-5 text-primary" />
           </div>
           <div>
@@ -28,7 +28,7 @@ export function BalanceCards({ previous, current }: Props) {
       </Card>
       <Card>
         <CardContent className="flex items-center gap-3 p-4">
-          <div className="rounded-full bg-primary/10 p-2">
+          <div className="metric-icon rounded-full bg-primary/10 p-2">
             <Wallet className="h-5 w-5 text-primary" />
           </div>
           <div>

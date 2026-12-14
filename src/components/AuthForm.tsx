@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Eye, EyeOff, Wallet } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { toast } from "sonner";
@@ -51,9 +52,9 @@ export function AuthForm() {
 
   return (
     <div className="flex min-h-screen items-center justify-center bg-background px-4">
-      <div className="w-full max-w-sm space-y-6 rounded-lg border bg-card p-6 shadow-card">
+      <Card className="w-full max-w-sm space-y-6 p-6">
         <div className="flex flex-col items-center text-center">
-          <div className="rounded-lg bg-primary/10 p-2">
+          <div className="brand-mark rounded-xl bg-primary/10 p-3">
             <Wallet className="h-6 w-6 text-primary" />
           </div>
           <h1 className="mt-3 text-lg font-semibold">Minha Planilha Financeira</h1>
@@ -119,7 +120,7 @@ export function AuthForm() {
             {mode === "login" ? "Criar conta" : "Entrar"}
           </button>
         </p>
-      </div>
+      </Card>
     </div>
   );
 }

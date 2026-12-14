@@ -6,8 +6,8 @@ import { Input } from "@/components/ui/input";
 import { brl } from "@/lib/format";
 import { budgetProgress, parseLimit } from "@/lib/budget";
 
-const barColor = { ok: "bg-income", warning: "bg-amber-500", over: "bg-expense" } as const;
-const textColor = { ok: "text-muted-foreground", warning: "text-amber-600 dark:text-amber-400", over: "text-expense" } as const;
+const barColor = { ok: "bg-income", warning: "bg-warning", over: "bg-expense" } as const;
+const textColor = { ok: "text-muted-foreground", warning: "text-warning", over: "text-expense" } as const;
 
 interface Props { category: string; spent: number; limit?: number; onSave: (category: string, limit: number | null) => Promise<void> }
 
@@ -49,7 +49,7 @@ export function CategoryBudget({ category, spent, limit, onSave }: Props) {
   return (
     <div className="space-y-1 px-2 pb-2">
       <div className="h-2 w-full overflow-hidden rounded-full bg-muted" role="progressbar" aria-label={`Meta de ${category}`} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.min(100, Math.round(percent))}>
-        <div className={`h-full rounded-full ${barColor[level]}`} style={{ width: `${Math.min(100, percent)}%` }} />
+        <div className={`h-full rounded-full shadow-control ${barColor[level]}`} style={{ width: `${Math.min(100, percent)}%` }} />
       </div>
       <button type="button" onClick={openEdit} className={`text-[11px] tabular-nums ${textColor[level]} hover:underline`}>
         {brl(spent)} de {brl(limit)} ({Math.round(percent)}%){level === "over" ? " · meta estourada" : level === "warning" ? " · perto do limite" : ""}

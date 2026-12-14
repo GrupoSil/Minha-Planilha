@@ -165,10 +165,10 @@ function Dashboard({ transactions, add, addMany, remove, update, userEmail }: Da
   return (
     <div className="min-h-screen bg-background">
       <Toaster richColors position="top-right" />
-      <header className="border-b bg-card">
+      <header className="app-header">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2 px-3 py-3 sm:px-4 sm:py-4">
           <div className="flex min-w-0 items-center gap-2">
-            <div className="rounded-lg bg-primary/10 p-2 shrink-0">
+            <div className="brand-mark shrink-0 rounded-xl bg-primary/10 p-2.5">
               <UtensilsCrossed className="h-5 w-5 text-primary" />
             </div>
             <div className="min-w-0">
@@ -208,14 +208,14 @@ function Dashboard({ transactions, add, addMany, remove, update, userEmail }: Da
         <div className="mx-auto flex max-w-6xl gap-1 px-3 pb-2 sm:px-4">
           <Link
             to="/"
-            className="inline-flex items-center gap-1 rounded-md px-3 py-1.5 text-xs font-medium text-muted-foreground hover:bg-muted"
+            className="inline-flex items-center gap-1 rounded-lg px-3 py-1.5 text-xs font-medium text-muted-foreground transition-colors hover:bg-accent/70 hover:text-foreground"
           >
             <Wallet className="h-3.5 w-3.5" />
             Minha conta
           </Link>
           <Link
             to="/cartao-alimentacao"
-            className="inline-flex items-center gap-1 rounded-md bg-primary/10 px-3 py-1.5 text-xs font-medium text-primary"
+            className="nav-tab-active inline-flex items-center gap-1 rounded-lg px-3 py-1.5 text-xs font-medium text-primary"
           >
             <UtensilsCrossed className="h-3.5 w-3.5" />
             Cartão Alimentação
@@ -248,9 +248,9 @@ function Dashboard({ transactions, add, addMany, remove, update, userEmail }: Da
         </div>
 
         <div className="grid gap-3 sm:grid-cols-2">
-          <Card>
+          <Card data-accent="income">
             <CardContent className="flex items-center gap-3 p-4">
-              <div className="rounded-full bg-income/10 p-2">
+              <div className="metric-icon rounded-full bg-income/10 p-2">
                 <ArrowUpCircle className="h-5 w-5 text-income" />
               </div>
               <div>
@@ -259,9 +259,9 @@ function Dashboard({ transactions, add, addMany, remove, update, userEmail }: Da
               </div>
             </CardContent>
           </Card>
-          <Card>
+          <Card data-accent="expense">
             <CardContent className="flex items-center gap-3 p-4">
-              <div className="rounded-full bg-expense/10 p-2">
+              <div className="metric-icon rounded-full bg-expense/10 p-2">
                 <ArrowDownCircle className="h-5 w-5 text-expense" />
               </div>
               <div>
@@ -275,7 +275,7 @@ function Dashboard({ transactions, add, addMany, remove, update, userEmail }: Da
         <div className="grid gap-3 sm:grid-cols-2">
           <Card>
             <CardContent className="flex items-center gap-3 p-4">
-              <div className="rounded-full bg-primary/10 p-2">
+              <div className="metric-icon rounded-full bg-primary/10 p-2">
                 <CalendarClock className="h-5 w-5 text-primary" />
               </div>
               <div>
@@ -292,7 +292,7 @@ function Dashboard({ transactions, add, addMany, remove, update, userEmail }: Da
           </Card>
           <Card>
             <CardContent className="flex items-center gap-3 p-4">
-              <div className="rounded-full bg-primary/10 p-2">
+              <div className="metric-icon rounded-full bg-primary/10 p-2">
                 <Wallet className="h-5 w-5 text-primary" />
               </div>
               <div>

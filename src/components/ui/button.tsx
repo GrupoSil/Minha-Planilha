@@ -5,15 +5,17 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/utils";
 
 const buttonVariants = cva(
-  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium cursor-pointer transition-[color,background-color,border-color,box-shadow,transform] duration-150 motion-reduce:transition-none active:translate-y-px focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 disabled:cursor-not-allowed [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0",
+  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium cursor-pointer transition-[color,background-color,border-color,box-shadow,transform] duration-150 motion-reduce:transition-none active:translate-y-px active:shadow-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 disabled:cursor-not-allowed [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0",
   {
     variants: {
       variant: {
-        default: "bg-primary text-primary-foreground shadow-control hover:bg-primary/90",
-        destructive: "bg-destructive text-destructive-foreground shadow-control hover:bg-destructive/90",
+        default: "border border-primary/30 bg-primary button-primary-surface text-primary-foreground shadow-control hover:-translate-y-px hover:shadow-control-hover",
+        destructive: "border border-destructive/30 bg-destructive text-destructive-foreground shadow-control hover:-translate-y-px hover:bg-destructive/90 hover:shadow-control-hover",
+        income: "border border-income/30 bg-income text-income-foreground shadow-control hover:-translate-y-px hover:bg-income/90 hover:shadow-control-hover",
+        expense: "border border-expense/30 bg-expense text-expense-foreground shadow-control hover:-translate-y-px hover:bg-expense/90 hover:shadow-control-hover",
         outline:
-          "border border-input bg-card shadow-control hover:border-primary/30 hover:bg-accent hover:text-accent-foreground",
-        secondary: "bg-secondary text-secondary-foreground shadow-control hover:bg-secondary/80",
+          "border border-input bg-card button-outline-surface shadow-control hover:-translate-y-px hover:border-primary/40 hover:bg-accent/70 hover:text-accent-foreground hover:shadow-control-hover",
+        secondary: "border border-border/70 bg-secondary button-outline-surface text-secondary-foreground shadow-control hover:-translate-y-px hover:bg-secondary/80 hover:shadow-control-hover",
         ghost: "hover:bg-accent hover:text-accent-foreground",
         link: "text-primary underline-offset-4 hover:underline",
       },

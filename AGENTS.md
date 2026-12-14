@@ -1,6 +1,6 @@
 # Architecture rules
 
-- Shared visual styling lives in global semantic tokens and UI primitives; load the font from the root head so both account modules and forms share one theme without changing financial logic.
+- Shared visual styling lives in global semantic tokens and UI primitives; Cyber-Depth uses layered surfaces, directional rim light and subtle ambient glow in both themes, while preserving layout and financial logic. Load the font from the root head so both account modules and forms share one theme.
 
 - Receipt extraction uses an authenticated server function and the AI Gateway SDK; raw receipt bytes are transient and never persisted, to keep financial documents out of public storage.
 - Receipt credit exhaustion must be identified by the Gateway payment_required code and require owner credit recovery, not automatic replay or a generic temporary-outage message; this prevents futile imports and preserves the spreadsheet-only path.

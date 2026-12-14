@@ -1,3 +1,10 @@
+# Cyber-Depth Espacial
+
+- [x] Aplicar profundidade, luz direcionada e resposta tátil em todas as telas e controles, sem alterar a lógica financeira.
+- [x] Conferir Minha conta, Cartão Alimentação, entrada e formulários nos temas claro/escuro e em celular/computador.
+
+Verificação: 91 testes passaram. Seis etapas no navegador cobriram os dois módulos, entrada, menus, formulários, gráficos e temas em computador e celular, sem rolagem horizontal ou erros de execução. A alternância de tema entre módulos foi corrigida. Nenhum lançamento foi salvo.
+
 # Fase 4
 
 # Erro de leitura de comprovantes

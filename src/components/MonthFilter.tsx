@@ -14,7 +14,7 @@ export function MonthFilter({ year, month, onChange }: Props) {
     onChange(d.getFullYear(), d.getMonth());
   };
   return (
-    <div className="flex items-center gap-2 rounded-md border bg-card p-1 shadow-control">
+    <div className="control-inset flex items-center gap-2 rounded-lg border border-input bg-card p-1">
       <Button size="icon" variant="ghost" onClick={() => shift(-1)} aria-label="Mês anterior">
         <ChevronLeft className="h-4 w-4" />
       </Button>

@@ -241,10 +241,7 @@ export function TransactionForm({
               <div className="grid grid-cols-2 gap-2">
                 <Button
                   type="button"
-                  variant={type === "income" ? "default" : "outline"}
-                  className={
-                    type === "income" ? "bg-income text-income-foreground hover:bg-income/90" : ""
-                  }
+                  variant={type === "income" ? "income" : "outline"}
                   onClick={() => {
                     setType("income");
                     setCategory("");
@@ -254,12 +251,7 @@ export function TransactionForm({
                 </Button>
                 <Button
                   type="button"
-                  variant={type === "expense" ? "default" : "outline"}
-                  className={
-                    type === "expense"
-                      ? "bg-expense text-expense-foreground hover:bg-expense/90"
-                      : ""
-                  }
+                  variant={type === "expense" ? "expense" : "outline"}
                   onClick={() => {
                     setType("expense");
                     setCategory("");
@@ -376,10 +368,7 @@ export function TransactionForm({
                 <div className="grid grid-cols-2 gap-2">
                   <Button
                     type="button"
-                    variant={status === "paid" ? "default" : "outline"}
-                    className={
-                      status === "paid" ? "bg-income text-income-foreground hover:bg-income/90" : ""
-                    }
+                    variant={status === "paid" ? "income" : "outline"}
                     onClick={() => setStatus("paid")}
                   >
                     Paga

@@ -17,20 +17,22 @@ export function ThemeToggle() {
   useEffect(() => {
     const initial = getInitialTheme();
     setTheme(initial);
+    document.documentElement.classList.toggle("dark", initial === "dark");
   }, []);
 
-  useEffect(() => {
-    const root = document.documentElement;
-    root.classList.toggle("dark", theme === "dark");
-    localStorage.setItem("theme", theme);
-  }, [theme]);
+  function toggleTheme() {
+    const next: Theme = document.documentElement.classList.contains("dark") ? "light" : "dark";
+    setTheme(next);
+    document.documentElement.classList.toggle("dark", next === "dark");
+    localStorage.setItem("theme", next);
+  }
 
   return (
     <Button
       variant="outline"
       size="icon"
       aria-label="Alternar tema"
-      onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
+      onClick={toggleTheme}
     >
       <Sun className="h-4 w-4 dark:hidden" />
       <Moon className="hidden h-4 w-4 dark:block" />

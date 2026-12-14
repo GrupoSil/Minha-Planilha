@@ -14,7 +14,7 @@ interface Props {
 
 export function ListFilters({ search, onSearch, category, onCategory, categories }: Props) {
   return (
-    <div className="grid gap-2 sm:grid-cols-[minmax(0,1fr)_16rem]">
+    <div className="surface-panel grid gap-2 rounded-xl p-3 sm:grid-cols-[minmax(0,1fr)_16rem]">
       <div className="relative min-w-0">
         <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
         <Input

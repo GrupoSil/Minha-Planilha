@@ -17,7 +17,7 @@ export function MonthlyEvolution({ transactions, year, month }: { transactions: 
     [transactions, year, month],
   );
   return (
-    <section aria-labelledby="evolution-title" className="min-w-0 border-t pt-6">
+    <section aria-labelledby="evolution-title" className="surface-panel min-w-0 rounded-xl p-4 sm:p-6">
       <h2 id="evolution-title" className="mb-1 flex items-center gap-2 text-base font-semibold">
         <BarChart3 className="h-5 w-5 text-primary" />Evolução mensal
       </h2>
@@ -26,15 +26,24 @@ export function MonthlyEvolution({ transactions, year, month }: { transactions: 
         <ClientOnly fallback={null}>
           <ResponsiveContainer width="100%" height="100%">
             <BarChart data={data} margin={{ top: 8, right: 4, left: 4, bottom: 0 }}>
+              <defs>
+                {(["income", "expense"] as const).map((key) => (
+                  <linearGradient key={key} id={`evolution-${key}`} x1="0%" y1="0%" x2="100%" y2="0%">
+                    <stop offset="0%" stopColor={`var(--${key})`} stopOpacity={0.68} />
+                    <stop offset="42%" stopColor={`var(--${key})`} />
+                    <stop offset="100%" stopColor={`var(--${key})`} stopOpacity={0.82} />
+                  </linearGradient>
+                ))}
+              </defs>
               <CartesianGrid vertical={false} stroke="var(--border)" />
               <XAxis dataKey="label" tickLine={false} axisLine={false} fontSize={11} stroke="var(--muted-foreground)" />
               <YAxis width={44} tickLine={false} axisLine={false} fontSize={10} stroke="var(--muted-foreground)"
                 tickFormatter={(v: number) => (v >= 1000 ? `${Math.round(v / 1000)} mil` : String(v))} />
               <Tooltip formatter={(v) => brl(Number(v))} cursor={{ fill: "var(--muted)", opacity: 0.4 }}
-                contentStyle={{ background: "var(--card)", border: "1px solid var(--border)", borderRadius: 8, fontSize: 12 }} />
+                contentStyle={{ background: "var(--popover)", border: "1px solid var(--panel-rim-mid)", borderRadius: 12, boxShadow: "var(--elevation-floating)", fontSize: 12 }} />
               <Legend wrapperStyle={{ fontSize: 12 }} />
-              <Bar dataKey="income" name="Receitas" fill="var(--income)" radius={[4, 4, 0, 0]} isAnimationActive={false} />
-              <Bar dataKey="expense" name="Despesas" fill="var(--expense)" radius={[4, 4, 0, 0]} isAnimationActive={false} />
+              <Bar dataKey="income" name="Receitas" fill="url(#evolution-income)" radius={[6, 6, 2, 2]} isAnimationActive={false} />
+              <Bar dataKey="expense" name="Despesas" fill="url(#evolution-expense)" radius={[6, 6, 2, 2]} isAnimationActive={false} />
             </BarChart>
           </ResponsiveContainer>
         </ClientOnly>

@@ -46,7 +46,7 @@ export function TransactionList<T extends TransactionListItem>({
   const [pendingDelete, setPendingDelete] = useState<T | null>(null);
 
   return (
-    <Card className="flex flex-col">
+    <Card className="flex flex-col" data-accent={variant}>
       <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-3">
         <CardTitle className="flex items-center gap-2 text-base">
           <Icon className={`h-4 w-4 ${accentClass}`} />
@@ -64,8 +64,8 @@ export function TransactionList<T extends TransactionListItem>({
             const isScheduled = !isIncome && t.status === "scheduled";
             const CatIcon = categoryIcon(t.category, variant);
             return (
-              <div key={t.id} className="group flex items-start gap-3 border-b border-border/70 py-3 last:border-b-0">
-                <span className={`mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-full ${badgeClass}`} aria-hidden>
+              <div key={t.id} className="group flex items-start gap-3 rounded-lg border-b border-border/70 py-3 transition-colors last:border-b-0 hover:bg-accent/35">
+                <span className={`metric-icon mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-full ${badgeClass}`} aria-hidden>
                   <CatIcon className="h-4 w-4" />
                 </span>
                 <div className="min-w-0 flex-1">
@@ -118,7 +118,7 @@ export function TransactionList<T extends TransactionListItem>({
           <AlertDialogFooter>
             <AlertDialogCancel>Cancelar</AlertDialogCancel>
             <AlertDialogAction
-              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+              variant="destructive"
               onClick={() => { if (pendingDelete) onRemove(pendingDelete.id); setPendingDelete(null); }}
             >
               Excluir

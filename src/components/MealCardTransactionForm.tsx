@@ -121,24 +121,14 @@ export function MealCardTransactionForm({
           <div className="grid grid-cols-2 gap-2">
             <Button
               type="button"
-              variant={type === "income" ? "default" : "outline"}
-              className={
-                type === "income"
-                  ? "bg-income text-income-foreground hover:bg-income/90"
-                  : ""
-              }
+              variant={type === "income" ? "income" : "outline"}
               onClick={() => setType("income")}
             >
               Receita
             </Button>
             <Button
               type="button"
-              variant={type === "expense" ? "default" : "outline"}
-              className={
-                type === "expense"
-                  ? "bg-expense text-expense-foreground hover:bg-expense/90"
-                  : ""
-              }
+              variant={type === "expense" ? "expense" : "outline"}
               onClick={() => setType("expense")}
             >
               Despesa

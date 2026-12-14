@@ -213,10 +213,10 @@ function Dashboard({ transactions, add, addMany, remove, update, updateStatus, u
   return (
     <div className="min-h-screen bg-background">
       <Toaster richColors position="top-right" />
-      <header className="border-b bg-card">
+      <header className="app-header">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2 px-3 py-3 sm:px-4 sm:py-4">
           <div className="flex min-w-0 items-center gap-2">
-            <div className="rounded-lg bg-primary/10 p-2 shrink-0">
+            <div className="brand-mark shrink-0 rounded-xl bg-primary/10 p-2.5">
               <Wallet className="h-5 w-5 text-primary" />
             </div>
             <div className="min-w-0">
@@ -255,14 +255,14 @@ function Dashboard({ transactions, add, addMany, remove, update, updateStatus, u
         <div className="mx-auto flex max-w-6xl gap-1 px-3 pb-2 sm:px-4">
           <Link
             to="/"
-            className="inline-flex items-center gap-1 rounded-md bg-primary/10 px-3 py-1.5 text-xs font-medium text-primary"
+            className="nav-tab-active inline-flex items-center gap-1 rounded-lg px-3 py-1.5 text-xs font-medium text-primary"
           >
             <Wallet className="h-3.5 w-3.5" />
             Minha conta
           </Link>
           <Link
             to="/cartao-alimentacao"
-            className="inline-flex items-center gap-1 rounded-md px-3 py-1.5 text-xs font-medium text-muted-foreground hover:bg-muted"
+            className="inline-flex items-center gap-1 rounded-lg px-3 py-1.5 text-xs font-medium text-muted-foreground transition-colors hover:bg-accent/70 hover:text-foreground"
           >
             <UtensilsCrossed className="h-3.5 w-3.5" />
             Cartão Alimentação
