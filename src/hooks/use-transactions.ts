@@ -62,7 +62,7 @@ export function useTransactions() {
 
   const fetchAll = useCallback(async (uid: string) => {
     const today = todaySaoPaulo();
-    // Auto-promove despesas agendadas já vencidas; as do dia passam às 8h30 pela tarefa diária, depois do aviso das 8h
+    // Auto-promove despesas agendadas já vencidas; as do dia passam à 01:00 de Brasília pela tarefa diária
     await supabase
       .from("transactions")
       .update({ status: "paid" })
