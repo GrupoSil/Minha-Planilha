@@ -16,18 +16,20 @@ export function monthStartIso(year: number, month: number) {
 export function computeBalances(rows: BalanceRow[], year: number, month: number) {
   const start = monthStartIso(year, month);
   const end = month === 11 ? monthStartIso(year + 1, 0) : monthStartIso(year, month + 1);
-  let previous = 0, monthPaid = 0, monthFull = 0, incomeAll = 0, expenseAll = 0;
+  let previous = 0, monthPaid = 0, monthFull = 0, monthIncome = 0, incomeAll = 0, expenseAll = 0;
   for (const t of rows) {
     const v = signed(t);
     if (t.type === "income") incomeAll += v; else expenseAll -= v;
     if (t.date < start) previous += v;
     else if (t.date < end) {
       monthFull += v;
+      if (t.type === "income") monthIncome += v;
       if (t.type === "income" || t.status !== "scheduled") monthPaid += v;
     }
   }
   return {
     previousBalance: previous / 100,
+    incomeWithPrevious: (previous + monthIncome) / 100,
     currentBalance: (previous + monthPaid) / 100,
     futureBalance: (previous + monthFull) / 100,
     totalIncomeAll: incomeAll / 100,

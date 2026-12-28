@@ -160,7 +160,7 @@ function Dashboard({ transactions, add, addMany, remove, update, updateStatus, u
   const totalIndirectExpense = sumAmounts(indirectExpenses);
   const totalMonthExpense = sumAmounts(expenses);
 
-  const { previousBalance, currentBalance, futureBalance, totalIncomeAll, totalExpenseAll } = useMemo(
+  const { previousBalance, incomeWithPrevious, currentBalance, futureBalance, totalIncomeAll, totalExpenseAll } = useMemo(
     () => computeBalances(transactions, year, month),
     [transactions, year, month],
   );
@@ -310,7 +310,7 @@ function Dashboard({ transactions, add, addMany, remove, update, updateStatus, u
 
         <ListFilters search={search} onSearch={setSearch} category={categoryFilter} onCategory={setCategoryFilter} categories={monthCategories} />
 
-        <BalanceCards current={currentBalance} expense={totalMonthExpense} />
+        <BalanceCards income={incomeWithPrevious} current={currentBalance} expense={totalMonthExpense} />
 
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
           <TransactionList

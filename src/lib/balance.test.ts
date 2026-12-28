@@ -12,6 +12,13 @@ const rows: BalanceRow[] = [
 ];
 
 describe("saldos", () => {
+  it("receitas do mês incluem o saldo líquido anterior e apenas receitas do mês selecionado", () => {
+    expect(computeBalances(rows, 2026, 10).incomeWithPrevious).toBe(1200);
+  });
+  it("saldo do mês desconta somente despesas pagas das receitas com saldo anterior", () => {
+    const result = computeBalances(rows, 2026, 10);
+    expect(result.currentBalance).toBe(result.incomeWithPrevious - 100);
+  });
   it("saldo anterior soma tudo antes do mês", () => {
     expect(computeBalances(rows, 2026, 10).previousBalance).toBe(700);
   });
